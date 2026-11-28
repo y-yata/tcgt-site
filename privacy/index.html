@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>プライバシーポリシー | TCG-T</title><meta name="description" content="TCG-T（TCG Training）における個人情報等の取り扱い。"><link rel="canonical" href="https://aiyabane.com/privacy/"><link rel="icon" href="/tcg-t/assets/icon.png"><link rel="stylesheet" href="/tcg-t/assets/site.css"></head>
 <body><a class="skip" href="#main">本文へスキップ</a><header class="top"><div class="wrap"><a class="brand" href="/tcg-t/"><img src="/tcg-t/assets/icon.png" width="40" height="40" alt=""><span>TCG-T<small>TCG TRAINING</small></span></a><nav aria-label="メインナビゲーション"><a href="/tcg-t/guide/">使い方</a><a href="/tcg-t/support/">サポート</a></nav></div></header>
-<main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="/">AIyabane</a><span>/</span><a href="/tcg-t/">TCG-T</a><span>/ プライバシーポリシー</span></div><p class="eyebrow">PRIVACY POLICY</p><h1>プライバシーポリシー</h1><p class="description">TCG-T（TCG Training）における個人情報等の取り扱い。</p><div class="meta">最終更新: 2026-10-24 · <a href="/privacy/en/">English</a></div></div></div>
+<main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="/">AIyabane</a><span>/</span><a href="/tcg-t/">TCG-T</a><span>/ プライバシーポリシー</span></div><p class="eyebrow">PRIVACY POLICY</p><h1>プライバシーポリシー</h1><p class="description">TCG-T（TCG Training）における個人情報等の取り扱い。</p><div class="meta">最終更新: 2026-11-28 · <a href="/privacy/en/">English</a></div></div></div>
 <div class="wrap legal-body"><article class="article">
 <p>本ポリシーは、モバイルアプリ「TCG-T」（以下「本アプリ」）における個人情報等の取り扱いを定めるものです。</p>
 <hr>
@@ -98,6 +98,24 @@
 <td>対戦相手だけが見られます。卓を閉じたとき、または卓の期限（最長3時間）が過ぎたあとに自動で削除します</td>
 </tr>
 <tr>
+<td><strong>「みんなに公開」を選んだゲームの名前・盤面の設定・公開時の表示言語</strong></td>
+<td>当方のサーバー（Supabase）</td>
+<td>ほかの利用者が探して取り込めるようにするため</td>
+<td>公開は任意で、ログインした場合だけ使えます。<strong>ほかの利用者全員が見られます。</strong> 作者の名前は表示しません。カード画像と、カード1枚ずつの情報は含みません。公開をやめると削除します</td>
+</tr>
+<tr>
+<td>「みんなの盤面」で、盤面を取り込んだ・通報した・作者を表示しないにした記録、バッジのお礼を受け取った記録</td>
+<td>当方のサーバー</td>
+<td>取り込みを1人1回として数えるため、表示を出し分けるため、お礼の二重付与を防ぐため</td>
+<td>どのアカウントがどの盤面に対して行ったか、日時</td>
+</tr>
+<tr>
+<td><strong>通知の宛先（通知トークン）</strong>・端末のOS・表示言語</td>
+<td>当方のサーバー（Supabase）。配達のために Expo と Apple / Google</td>
+<td>お知らせを端末に通知するため</td>
+<td>通知を許可した場合だけ保存します。設定 →「お知らせを通知する」でオフにできます</td>
+</tr>
+<tr>
 <td>購入の記録（購入した商品・日時）</td>
 <td>RevenueCat</td>
 <td>アプリ内課金の確認と、ポイント・プレミアムの付与</td>
@@ -164,6 +182,14 @@
 <td>RevenueCat</td>
 <td>アプリ内課金の購入確認</td>
 </tr>
+<tr>
+<td>Expo</td>
+<td>通知の配達</td>
+</tr>
+<tr>
+<td>Apple / Google（通知。Google は Firebase Cloud Messaging）</td>
+<td>通知の配達</td>
+</tr>
 </tbody></table></div>
 <p>各事業者のサーバーは日本国外に所在する場合があります。</p>
 <h2>5. 保存期間</h2>
@@ -173,6 +199,8 @@
 <li>AI機能の利用記録は、レート制限の判定に必要な期間を過ぎたものから順次不要になります。</li>
 <li><strong>AIの自動入力で送るカード画像は、処理のために送信されるだけで、当方のサーバーには保存しません。</strong></li>
 <li>オンライン対戦のためにアップロードしたカードは、卓を閉じたとき、または卓の期限（最長3時間）が過ぎたあとに自動で削除します。</li>
+<li>「みんなに公開」した盤面の設定は、公開をやめるか、アカウントを削除するまで保持します。</li>
+<li>通知の宛先は、通知をオフにするか、アカウントを削除するまで保持します（届かなくなった宛先は無効にします）。</li>
 <li>ログインした場合のアカウント情報は、アカウントを削除するまで保持します。</li>
 </ul>
 <h2>6. 利用者の選択</h2>
@@ -194,6 +222,14 @@
 <tr>
 <td>広告の同意を変更する（欧州等）</td>
 <td>設定 → 広告 →「広告のプライバシー設定」</td>
+</tr>
+<tr>
+<td>公開した盤面を取り下げる</td>
+<td>ゲーム設定 → そのゲームの「共有」→「みんなに公開」→「公開をやめる」</td>
+</tr>
+<tr>
+<td>お知らせの通知を止める</td>
+<td>設定 →「お知らせを通知する」をオフ、または OS の通知の設定</td>
 </tr>
 <tr>
 <td>端末内のデータを消す</td>

@@ -7,7 +7,7 @@ heading: Privacy Policy
 description: How TCG-T (TCG Training) handles personal information.
 alt: /privacy/
 altlabel: 日本語
-updated: 2026-10-24
+updated: 2026-11-28
 ---
 This policy explains how the mobile app "TCG-T" (the "App") handles your information.
 
@@ -47,6 +47,9 @@ These are kept in the App's own storage and file area on your device.
 | **Card images** | Anthropic, via our server | Autofilling card name, code and attributes (only when you start it) | Our server does not store them |
 | Decoration entitlements and expiry | Our server | Recording what you exchanged points for | The images themselves are not sent |
 | Cards of a deck used in an **online match** (name, attributes, card images) | Our server (Supabase) | Showing your cards on your opponent's screen | Visible only to your opponent. Deleted automatically when the table is closed or after it expires (at most 3 hours) |
+| **If you choose "Share with everyone":** the game name, board settings, and the display language at the time of sharing | Our server (Supabase) | Letting other users find and import the board | Sharing is optional and requires signing in. **Visible to all other users.** Your name is not shown. Card images and individual card details are not included. Deleted when you stop sharing |
+| Records in "Shared boards": boards you imported, reported, or whose author you hid; and thank-you coupons you received for badges | Our server | Counting each import once per user, adjusting what is shown, and preventing duplicate rewards | Which account did what to which board, and when |
+| **Notification destination (push token)**, device OS, display language | Our server (Supabase); Expo and Apple / Google for delivery | Notifying you about news | Stored only if you allow notifications. Can be turned off with Settings → "Notify me about news" |
 | Purchase records (product and time) | RevenueCat | Verifying in-app purchases and granting points / Premium | We do not receive payment details such as card numbers |
 | Advertising identifier, device information, approximate location (from IP) | Google | Serving and measuring ads | See section 3 |
 | Usage analytics (screens viewed, feature counts) | PostHog | Understanding and fixing problems | Can be turned off in settings |
@@ -77,6 +80,8 @@ We use the services below and do not share your data beyond these purposes.
 | Apple / Google (app stores) | Payment processing |
 | Apple / Google (sign-in) | Identity verification if you choose to sign in |
 | RevenueCat | Verifying in-app purchases |
+| Expo | Delivering notifications |
+| Apple / Google (notifications; Google via Firebase Cloud Messaging) | Delivering notifications |
 
 These providers may operate servers outside your country.
 
@@ -87,6 +92,8 @@ These providers may operate servers outside your country.
 - AI usage records are only needed for the rate-limit window.
 - **Card images sent to the AI autofill are used for processing only and are not stored on our server.**
 - Cards uploaded for an online match are deleted automatically when the table is closed or after it expires (at most 3 hours).
+- Board settings you shared with everyone are kept until you stop sharing or delete the account.
+- Notification destinations are kept until you turn notifications off or delete the account (destinations that stop working are disabled).
 - Account information from signing in is kept until the account is deleted.
 
 ## 6. Your choices
@@ -96,6 +103,8 @@ These providers may operate servers outside your country.
 | Stop sending usage analytics | Settings → Privacy → turn off "Share usage data" |
 | Refuse ad tracking (iOS) | Decline the first-launch prompt, or OS Settings → Privacy & Security → Tracking |
 | Change ad consent (EEA/UK) | Settings → Ads → Ad privacy settings |
+| Take down a board you shared | Games → "Share" on that game → "Share with everyone" → "Stop sharing" |
+| Stop news notifications | Turn off Settings → "Notify me about news", or use the OS notification settings |
 | Delete data on your device | Delete items in the App, or delete the App |
 | Delete your account and server-side data (if signed in) | Settings → Account → "Delete TCG-T account" |
 | Request deletion of other server-side data | Contact us using the address below |

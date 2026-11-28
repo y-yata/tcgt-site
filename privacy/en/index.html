@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Privacy Policy | TCG-T</title><meta name="description" content="How TCG-T (TCG Training) handles personal information."><link rel="canonical" href="https://aiyabane.com/privacy/en/"><link rel="icon" href="/tcg-t/assets/icon.png"><link rel="stylesheet" href="/tcg-t/assets/site.css"></head>
 <body><a class="skip" href="#main">Skip to content</a><header class="top"><div class="wrap"><a class="brand" href="/tcg-t/en/"><img src="/tcg-t/assets/icon.png" width="40" height="40" alt=""><span>TCG-T<small>TCG TRAINING</small></span></a><nav aria-label="Main navigation"><a href="/tcg-t/guide/en/">Guide</a><a href="/tcg-t/support/en/">Support</a></nav></div></header>
-<main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="/en/">AIyabane</a><span>/</span><a href="/tcg-t/en/">TCG-T</a><span>/ Privacy Policy</span></div><p class="eyebrow">PRIVACY POLICY</p><h1>Privacy Policy</h1><p class="description">How TCG-T (TCG Training) handles personal information.</p><div class="meta">Last updated: 2026-10-24 · <a href="/privacy/">日本語</a></div></div></div>
+<main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="/en/">AIyabane</a><span>/</span><a href="/tcg-t/en/">TCG-T</a><span>/ Privacy Policy</span></div><p class="eyebrow">PRIVACY POLICY</p><h1>Privacy Policy</h1><p class="description">How TCG-T (TCG Training) handles personal information.</p><div class="meta">Last updated: 2026-11-28 · <a href="/privacy/">日本語</a></div></div></div>
 <div class="wrap legal-body"><article class="article">
 <p>This policy explains how the mobile app &quot;TCG-T&quot; (the &quot;App&quot;) handles your information.</p>
 <hr>
@@ -98,6 +98,24 @@
 <td>Visible only to your opponent. Deleted automatically when the table is closed or after it expires (at most 3 hours)</td>
 </tr>
 <tr>
+<td><strong>If you choose &quot;Share with everyone&quot;:</strong> the game name, board settings, and the display language at the time of sharing</td>
+<td>Our server (Supabase)</td>
+<td>Letting other users find and import the board</td>
+<td>Sharing is optional and requires signing in. <strong>Visible to all other users.</strong> Your name is not shown. Card images and individual card details are not included. Deleted when you stop sharing</td>
+</tr>
+<tr>
+<td>Records in &quot;Shared boards&quot;: boards you imported, reported, or whose author you hid; and thank-you coupons you received for badges</td>
+<td>Our server</td>
+<td>Counting each import once per user, adjusting what is shown, and preventing duplicate rewards</td>
+<td>Which account did what to which board, and when</td>
+</tr>
+<tr>
+<td><strong>Notification destination (push token)</strong>, device OS, display language</td>
+<td>Our server (Supabase); Expo and Apple / Google for delivery</td>
+<td>Notifying you about news</td>
+<td>Stored only if you allow notifications. Can be turned off with Settings → &quot;Notify me about news&quot;</td>
+</tr>
+<tr>
 <td>Purchase records (product and time)</td>
 <td>RevenueCat</td>
 <td>Verifying in-app purchases and granting points / Premium</td>
@@ -163,6 +181,14 @@
 <td>RevenueCat</td>
 <td>Verifying in-app purchases</td>
 </tr>
+<tr>
+<td>Expo</td>
+<td>Delivering notifications</td>
+</tr>
+<tr>
+<td>Apple / Google (notifications; Google via Firebase Cloud Messaging)</td>
+<td>Delivering notifications</td>
+</tr>
 </tbody></table></div>
 <p>These providers may operate servers outside your country.</p>
 <h2>5. Retention</h2>
@@ -172,6 +198,8 @@
 <li>AI usage records are only needed for the rate-limit window.</li>
 <li><strong>Card images sent to the AI autofill are used for processing only and are not stored on our server.</strong></li>
 <li>Cards uploaded for an online match are deleted automatically when the table is closed or after it expires (at most 3 hours).</li>
+<li>Board settings you shared with everyone are kept until you stop sharing or delete the account.</li>
+<li>Notification destinations are kept until you turn notifications off or delete the account (destinations that stop working are disabled).</li>
 <li>Account information from signing in is kept until the account is deleted.</li>
 </ul>
 <h2>6. Your choices</h2>
@@ -193,6 +221,14 @@
 <tr>
 <td>Change ad consent (EEA/UK)</td>
 <td>Settings → Ads → Ad privacy settings</td>
+</tr>
+<tr>
+<td>Take down a board you shared</td>
+<td>Games → &quot;Share&quot; on that game → &quot;Share with everyone&quot; → &quot;Stop sharing&quot;</td>
+</tr>
+<tr>
+<td>Stop news notifications</td>
+<td>Turn off Settings → &quot;Notify me about news&quot;, or use the OS notification settings</td>
 </tr>
 <tr>
 <td>Delete data on your device</td>
