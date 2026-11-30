@@ -20,7 +20,7 @@
 
 - `tcg-t/index.html`：紹介
 - `tcg-t/guide/index.html`：ガイド一覧・検索
-- `tcg-t/guide/start/`：入門（設定・自分の画像・受け取ったZIP）
+- `tcg-t/guide/start/`：入門（設定・みんなの盤面・自分の画像・受け取ったZIP。みんなの盤面と通知は 1.0.9〜）
 - `tcg-t/guide/deck/`：デッキ作成
 - `tcg-t/guide/solo/`：一人回し
 - `tcg-t/guide/records/`：対戦の記録（アプリの外の対戦・ダッシュボード・勝敗マトリックス・大会シミュレート・JSON。1.0.7〜）
