@@ -807,13 +807,15 @@
       button('投了する', () => { close(); send({ type: 'concede', p: ME }); }, 'wide danger'));
   };
 
+  let stopCount = () => {};   // いま相手を探している人の数を聞くのを止める
   window.Battle = true;
   window.BattleView = {
     show(deckId) {
       if (deckId) wantDeck = deckId;
       showBoard();
+      stopCount(); stopCount = window.Online.watchWaiting();   // ランクの欄と、相手を探している画面に人数を出す
     },
-    leave() { clearTimeout(timer); window.Scenes.clear(); document.body.classList.remove('in-battle'); },
+    leave() { clearTimeout(timer); window.Scenes.clear(); document.body.classList.remove('in-battle'); stopCount(); stopCount = () => {}; },
     /* 「じぶん」の画面から使う */
     stats: showStats,
     /** ログイン・ログアウト・記録を消したあとに、ランクの欄を読み直す */

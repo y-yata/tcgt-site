@@ -9,6 +9,69 @@
     node.append(...children.filter(x => x !== null && x !== undefined && x !== false));
     return node;
   }
+  /**
+   * 表計算の絞り込みのような、押して ✓ を付け外しする選択肢の並び（いくつでも選べる。何も選ばなければ「すべて」）。
+   * groups: [{ key, label, opts: [{ v, t, dot? }] }]。返り値: { has(key, v), active(), clear() }
+   */
+  function chipFilter(host, groups, onChange, toggleIn = null) {
+    const on = Object.fromEntries(groups.map(g => [g.key, new Set()]));
+    const clear = el('button', { type: 'button', className: 'chipclear', textContent: '外す', hidden: true });
+    // たたむボタン（toggleIn の中に置く）。ふだんは閉じて、選んでいる数だけ見せる
+    const badge = el('b', { className: 'chipcount', hidden: true });
+    const toggle = el('button', { type: 'button', className: 'chiptoggle' }, el('span', { textContent: '絞り込み' }), badge);
+    host.id = host.id || 'chipf-' + Math.random().toString(36).slice(2, 7);
+    toggle.setAttribute('aria-controls', host.id);
+    const open = v => { host.hidden = !v; toggle.setAttribute('aria-expanded', String(v)); };
+    toggle.onclick = () => open(host.hidden);
+    if (toggleIn) { toggleIn.append(toggle); open(false); }
+    const paint = () => {
+      const n = Object.values(on).reduce((a, x) => a + x.size, 0);
+      clear.hidden = !n;
+      badge.hidden = !n; badge.textContent = String(n);
+      toggle.classList.toggle('active', n > 0);
+      host.classList.toggle('active', n > 0);
+    };
+    const rows = groups.map(g => {
+      const chips = g.opts.map(o => {
+        const b = el('button', { type: 'button', className: 'chip' },
+          o.dot ? el('i', { className: 'chipdot', style: `background:${o.dot}` }) : null, el('span', { textContent: o.t }));
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => {
+          const set = on[g.key];
+          if (set.has(o.v)) set.delete(o.v); else set.add(o.v);
+          b.setAttribute('aria-pressed', String(set.has(o.v)));
+          paint(); onChange();
+        };
+        return b;
+      });
+      const row = el('div', { className: 'chiprow k-' + g.key, role: 'group' }, el('span', { className: 'chiplabel', textContent: g.label }), el('div', { className: 'chips' }, ...chips));
+      row.setAttribute('aria-label', g.label);
+      return row;
+    });
+    clear.onclick = () => {
+      Object.values(on).forEach(x => x.clear());
+      host.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      paint(); onChange();
+    };
+    host.replaceChildren(...rows, clear);
+    return {
+      has: (key, v) => !on[key].size || on[key].has(v),
+      active: () => Object.values(on).some(x => x.size),
+      clear() { Object.values(on).forEach(x => x.clear()); host.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false')); paint(); },
+    };
+  }
+  /** カードの絞り込みでいつも使う選択肢 */
+  const CHIP_GROUPS = {
+    rarity: { key: 'rarity', label: 'レア度', opts: [
+      { v: 'N', t: 'N', dot: '#b9bcc4' }, { v: 'R', t: 'R', dot: '#5b6372' }, { v: 'SR', t: 'SR', dot: '#d6a531' },
+      { v: 'SSR', t: 'SSR', dot: 'linear-gradient(135deg,#ffe27a,#ff8bd0,#7ad7ff)' }, { v: 'UR', t: 'UR', dot: 'linear-gradient(135deg,#0c0a06,#ffe9a0 45%,#b8861b 60%,#0c0a06)' }] },
+    cost: { key: 'cost', label: 'コスト', opts: [{ v: 1, t: '1' }, { v: 2, t: '2' }, { v: 3, t: '3' }] },
+    color: { key: 'color', label: '色', opts: [
+      { v: '火', t: '火', dot: '#d2553a' }, { v: '氷', t: '氷', dot: '#3a8fd2' }, { v: '雷', t: '雷', dot: '#c9a21a' }, { v: '光', t: '光', dot: '#8a63d6' }] },
+    kind: { key: 'kind', label: '種類', opts: [{ v: 'chara', t: 'キャラ' }, { v: 'spell', t: '呪文' }] },
+  };
+  /** 選択肢に合うカードか */
+  const chipMatch = (f, c) => f.has('rarity', c.rarity) && f.has('cost', c.cost) && f.has('color', c.el.item.label) && f.has('kind', c.isSpell ? 'spell' : 'chara');
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
 
   const describe = c => `${c.name} ${c.rarity} コスト${c.cost}${c.isSpell ? ' 呪文' : ' パワー' + c.power} ${c.text || '効果なし'}`;
@@ -184,5 +247,5 @@
   function start() { window.addEventListener('hashchange', route); route(); }
   const current = () => currentName;
 
-  window.UI = { hosted, $, el, button, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, tilt, wait, register, start, current };
+  window.UI = { hosted, $, el, button, chipFilter, CHIP_GROUPS, chipMatch, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, tilt, wait, register, start, current };
 })();

@@ -54,6 +54,29 @@
   }
 
   /** 関数を呼ぶ。返り値は { ok, status, body }。通信そのものの失敗は status 0 */
+  /* いま相手を探している人の数（watchWaiting） */
+  const WAIT_MS = 15000;
+  const waitWatchers = new Set();
+  let waitTimer = null, waitLast = null;
+  function paintWaiting(n) {
+    for (const node of document.querySelectorAll('[data-waiting]')) {
+      if (n === null) { node.hidden = true; continue; }
+      const others = node.dataset.waiting === 'search' ? Math.max(0, n - 1) : n;
+      node.hidden = false;
+      node.classList.toggle('live', others > 0);
+      node.textContent = node.dataset.waiting === 'search'
+        ? (others ? `ほかに ${others}人が相手を探しています` : 'いま、ほかに探している人はいません')
+        : (others ? `いま ${others}人が相手を探しています` : 'いま相手を探している人はいません');
+    }
+  }
+  async function waitTick() {
+    if (document.hidden) return;
+    const r = await call('kotofuda-ranking', { only: 'waiting' }, true);
+    waitLast = r.ok && typeof r.body.waiting === 'number' ? r.body.waiting : null;
+    paintWaiting(waitLast);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && waitTimer) waitTick(); });
+
   async function call(fn, body, peek = false) {
     try {
       await (peek ? connect() : ready());
@@ -235,7 +258,7 @@
         await ready();
         const { data } = await client.auth.getSession();
         const u = data.session && data.session.user;
-        return { ok: true, anonymous: !u || u.is_anonymous !== false, email: (u && u.email) || '' };
+        return { ok: true, anonymous: !u || u.is_anonymous !== false, email: (u && u.email) || '', id: (u && u.id) || '' };
       } catch (e) { return { ok: false, message: e.message }; }
     },
     /**
@@ -254,7 +277,7 @@
           callback: async res => {
             if (match || search) { done({ ok: false, message: '対戦が終わってから、ログインしてください。' }); return; }
             const { error } = await client.auth.signInWithIdToken({ provider: 'google', token: res.credential, nonce: raw });
-            if (!error) remember();                 // 匿名のときの対戦の覚えを消す
+            if (!error) { remember(); if (window.Sync) window.Sync.start(); }   // 匿名のときの対戦の覚えを消す。カードを預け始める
             done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
           },
         });
@@ -285,7 +308,7 @@
           if (match || search) { done({ ok: false, message: '対戦が終わってから、ログインしてください。' }); return; }
           const token = e.detail && e.detail.authorization && e.detail.authorization.id_token;
           const { error } = token ? await client.auth.signInWithIdToken({ provider: 'apple', token, nonce: raw }) : { error: true };
-          if (!error) remember();
+          if (!error) { remember(); if (window.Sync) window.Sync.start(); }
           done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
         };
         const fail = e => {
@@ -304,13 +327,31 @@
       const r = await call('kotofuda-ranking', {}, true);
       return r.ok ? { ok: true, ...r.body } : { ok: false, message: message(r) };
     },
-    /** ことふだのデータ（表示名・レート・戦績）をサーバーから消す。ログインは残る */
+    /**
+     * いま相手を探している人の数を、画面が開いているあいだ 15 秒おきに聞いて、
+     * data-waiting を付けた要素に書く（"all" … 全員の数 / "search" … 自分が探している最中の画面。自分を除いた数）。
+     * 返り値は止める関数。いくつの画面から呼んでも、聞くのは1つのタイマーだけ。
+     */
+    watchWaiting() {
+      const token = {};
+      waitWatchers.add(token);
+      if (waitLast !== null) paintWaiting(waitLast);
+      if (!waitTimer) { waitTick(); waitTimer = setInterval(waitTick, WAIT_MS); }
+      return () => {
+        waitWatchers.delete(token);
+        if (!waitWatchers.size && waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+      };
+    },
+    /** 預けたカード・デッキを読む / 書く（sync.js が使う）。{ ok, status, body } */
+    save: body => call('kotofuda-save', body),
+    /** ことふだのデータ（表示名・レート・戦績・預けたカードとデッキ）をサーバーから消す。ログインは残る */
     async forget() {
       const r = await call('kotofuda-forget', {});
       return r.ok ? { ok: true } : { ok: false, message: message(r) };
     },
     /** ログアウトする（次にオンラインを使うときは、新しい匿名の利用者になる） */
     async logout() {
+      if (window.Sync) await window.Sync.stop();   // 預けていない変更があれば、先に送る
       stopWatching(); stopSearch(); match = null; remember();
       if (client) await client.auth.signOut().catch(() => {});
       loading = null; connecting = null; client = null;

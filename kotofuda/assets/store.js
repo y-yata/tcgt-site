@@ -8,7 +8,8 @@
   const listeners = new Set();
   let persistent = true;
 
-  const blank = () => ({ v: 1, cards: [], decks: [], pulls: { date: '', used: 0, bonus: 0 }, gold: 0, winDay: '', paid: [], exported: {}, backedUp: 0,
+  const MAX_GONE = 3000;
+  const blank = () => ({ v: 1, edited: 0, cards: [], decks: [], gone: {}, pulls: { date: '', used: 0, bonus: 0 }, gold: 0, winDay: '', paid: [], exported: {}, backedUp: 0,
     mission: { claimed: [], beat: [], daily: { date: '', done: '', claimed: false } } });
   function clean(raw) {
     const s = blank();
@@ -19,7 +20,7 @@
       seen.add(c.name);
       const top = level(c.top, 4);
       s.cards.push({ name: c.name, ver: String(c.ver || ''), at: Number(c.at) || 0, src: ['word', 'pull', 'import'].includes(c.src) ? c.src : 'word',
-        ...(top ? { top, use: level(c.use, top) } : {}) });
+        ...(top ? { top, use: level(c.use, top) } : {}), ...(Number(c.fav) > 0 ? { fav: Number(c.fav) } : {}) });   // fav: お気に入りにした時刻
     }
     for (const d of Array.isArray(raw.decks) ? raw.decks.slice(0, MAX_DECKS) : []) {
       if (!d || typeof d !== 'object') continue;
@@ -28,6 +29,10 @@
       s.decks.push({ id: String(d.id || newId()), name: String(d.name || 'デッキ').slice(0, 30), list });
     }
     s.gold = level(raw.gold, MAX_GOLD);
+    s.edited = Math.max(0, Number(raw.edited) || 0);   // 最後に中身を変えた時刻（サーバーの分と足し合わせるとき、どちらが新しいかを見る）
+    // 手放したカードと、その時刻（ほかの端末と足し合わせるとき、手放したカードが戻ってこないように）
+    s.gone = Object.fromEntries(Object.entries(raw.gone && typeof raw.gone === 'object' ? raw.gone : {})
+      .filter(([name, t]) => !seen.has(name) && Number(t) > 0).sort((a, b) => b[1] - a[1]).slice(0, MAX_GONE).map(([n, t]) => [n, Number(t)]));
     s.winDay = String(raw.winDay || '');
     s.backedUp = Math.max(0, Number(raw.backedUp) || 0);   // 最後に控え（ことふだコード）を取り出した時刻
     for (const [name, look] of Object.entries(raw.exported || {})) if (seen.has(name)) s.exported[name] = Math.max(0, Math.min(4, Number(look) || 0));
@@ -46,7 +51,9 @@
   function read() {
     try { state = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) { persistent = false; }
   }
+  let quiet = false;   // サーバーの分を取り込んでいるあいだは、「変えた」と数えない
   function write() {
+    if (!quiet) state.edited = Date.now();
     try { localStorage.setItem(KEY, JSON.stringify(state)); persistent = true; } catch (e) { persistent = false; }
     listeners.forEach(f => f());
   }
@@ -67,6 +74,7 @@
     for (const name of names) {
       if (has(name) || state.cards.length >= MAX_CARDS) continue;
       state.cards.push({ name, ver: cardOf(name).ver, at: at++, src });
+      delete state.gone[name];
       added.push(name);
     }
     // 作ってもらう金箔は、言葉ごとに1回だけ（手放して作り直しても増えない）。読み込んだ言葉も、もらった扱いにする
@@ -88,6 +96,7 @@
   function discard(name) {
     state.cards = state.cards.filter(c => c.name !== name);
     state.decks.forEach(d => delete d.list[name]);
+    state.gone[name] = Date.now();
     write();
   }
 
@@ -223,7 +232,18 @@
   function resetPulls() { state.pulls = { date: today(), used: 0, bonus: 0 }; write(); }
 
   /** 読み込んだ一覧を、いまの一覧に足す（消さない） */
-  function merge(cards, decks, looks = {}, gold = 0, mission = {}) {
+  /** お気に入り。印を付けた時刻を持つ（「じぶん」の飾りは、新しく付けた順に出す） */
+  const isFav = name => !!(owned(name) || {}).fav;
+  function setFav(name, on) {
+    const c = owned(name);
+    if (!c) return false;
+    if (on) c.fav = Date.now(); else delete c.fav;
+    write();
+    return true;
+  }
+  const favorites = () => state.cards.filter(c => c.fav).sort((a, b) => b.fav - a.fav);
+
+  function merge(cards, decks, looks = {}, gold = 0, mission = {}, favs = []) {
     // 受け取りずみと勝った記録は合わせる（移した先で、同じ金箔をもう一度もらえないように）
     state.mission.claimed = words(state.mission.claimed.concat(words(mission.claimed)));
     state.mission.beat = words(state.mission.beat.concat(words(mission.beat)));
@@ -234,6 +254,8 @@
       if (c && level(l.top, 4) > (c.top || 0)) Object.assign(c, { top: level(l.top, 4), use: level(l.use, l.top) });
     }
     state.gold = Math.max(state.gold, level(gold, MAX_GOLD));
+    // お気に入りは足し合わせる（外すのは、移した先で手で）
+    favs.forEach((name, i) => { const c = owned(name); if (c && !c.fav) c.fav = Date.now() - i; });
     write();
     let deckAdded = 0;
     for (const d of decks) {
@@ -247,12 +269,50 @@
 
   window.addEventListener('storage', e => { if (e.key === KEY) { read(); listeners.forEach(f => f()); } });
 
+  /* ── サーバーに預ける（ログインしている人。動かすのは sync.js） ── */
+  // 端末だけのもの（ZIP に書き出した印・控えを取った日）は預けない
+  const portable = () => { const { exported, backedUp, ...rest } = JSON.parse(JSON.stringify(state)); return rest; };
+  /**
+   * 2つの保存を足し合わせる。カードはどちらかにあれば残す（ただし、そのあとで手放したものは除く）。
+   * デッキ・金箔・10連の回数は、あとで変えたほうを使う。ミッションと「作って金箔をもらった言葉」は両方を足す。
+   */
+  function combine(a, b) {
+    a = clean(a); b = clean(b);
+    const [newer, older] = a.edited >= b.edited ? [a, b] : [b, a];
+    const gone = { ...older.gone };
+    for (const [n, t] of Object.entries(newer.gone)) gone[n] = Math.max(gone[n] || 0, t);
+    const byName = new Map();
+    for (const c of older.cards) byName.set(c.name, c);
+    for (const c of newer.cards) {
+      const o = byName.get(c.name);
+      byName.set(c.name, o ? { ...c, at: Math.min(c.at, o.at), ...(Math.max(c.top || 0, o.top || 0) ? { top: Math.max(c.top || 0, o.top || 0), use: c.use || 0 } : {}) } : c);
+    }
+    const cards = [...byName.values()].filter(c => !(gone[c.name] > c.at)).sort((x, y) => x.at - y.at);
+    const has = new Set(cards.map(c => c.name));
+    for (const n of Object.keys(gone)) if (has.has(n)) delete gone[n];
+    const union = (x, y) => [...new Set([...x, ...y])];
+    return clean({
+      ...newer, cards, gone, edited: Math.max(a.edited, b.edited),
+      paid: union(older.paid, newer.paid),
+      mission: { ...newer.mission, claimed: union(older.mission.claimed, newer.mission.claimed), beat: union(older.mission.beat, newer.mission.beat) },
+    });
+  }
+  /** 預けた分（または足し合わせた分）で、この端末の保存を置き換える */
+  function adopt(data) {
+    const keep = { exported: state.exported, backedUp: state.backedUp };
+    state = clean({ ...data, ...keep });
+    quiet = true;
+    try { write(); } finally { quiet = false; }
+  }
+
   window.Store = {
-    DECK_SIZE, cardOf, has, obtain, discard, merge,
+    DECK_SIZE, MAX_UR_KINDS, cardOf, has, obtain, discard, merge,
     cards: () => state.cards, decks: () => state.decks, deck: id => state.decks.find(d => d.id === id),
     deckCount, deckProblems, addBlock, setCount, createDeck, renameDeck, removeDeck, autoFill,
     pullState, usePull, addBonusPull, resetPulls,
     notExported, markExported,
+    isFav, setFav, favorites,
+    portable, combine, adopt, edited: () => state.edited,
     backedUp: () => state.backedUp, markBackedUp: () => { state.backedUp = Date.now(); write(); },
     missionState, markClaimed, noteWin,
     lookOf, upgradeState, upgrade, setLook, earnGold, awardBattle, gold: () => state.gold,

@@ -1,6 +1,6 @@
 // 持っているカードの受け渡し。渡すのは言葉と版だけで、読み込む側がカードを作り直す
 // （ファイルに書いてある強さや効果は使わないので、書き換えても反映されない）。画面には依存しない。
-//   ことふだコード: "KF1." + base64url(JSON { c: [[言葉, 版, 開けた絵の段?, いまの絵の段?]], d: [[デッキ名, [[c の番号, 枚数]]]], g: 金箔, m: [受け取ったミッション, 勝った記録] })
+//   ことふだコード: "KF1." + base64url(JSON { c: [[言葉, 版, 開けた絵の段?, いまの絵の段?]], d: [[デッキ名, [[c の番号, 枚数]]]], g: 金箔, m: [受け取ったミッション, 勝った記録], f?: [お気に入りの c の番号（新しい順）] })
 //   アプリ（TCG-T）で書き出した ZIP: cards/*.json の型番が「言葉と版から作る型番」と合うカードだけを読む
 (function () {
   const PREFIX = 'KF1.';
@@ -23,6 +23,7 @@
       d: decks.map(d => [d.name, Object.entries(d.list).filter(([n]) => index.has(n)).map(([n, k]) => [index.get(n), k])]),
       g: gold,
       m: [mission.claimed, mission.beat],
+      f: cards.map((c, i) => [c.fav || 0, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]),   // お気に入りの番号（付けた新しい順・古いコードには無い）
     }));
   }
 
@@ -47,7 +48,8 @@
     });
     const looks = {};
     data.c.forEach((x, i) => { if (names[i] && x[2] > 0) looks[names[i]] = { top: Number(x[2]) || 0, use: Number(x[3]) || 0 }; });
-    return { cards: names.filter(Boolean), decks, looks, gold: Number(data.g) || 0,
+    const favs = (Array.isArray(data.f) ? data.f : []).map(i => names[i]).filter(Boolean);
+    return { cards: names.filter(Boolean), decks, looks, favs, gold: Number(data.g) || 0,
       mission: { claimed: (data.m || [])[0], beat: (data.m || [])[1] }, skipped };
   }
 

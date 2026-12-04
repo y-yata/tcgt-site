@@ -93,18 +93,6 @@
     <button type="button" id="gold-add" class="devonly" hidden>（手元の確認用）金箔を100増やす</button>
     <p id="storage-warn" class="small warn" hidden>このブラウザでは保存できていません。ページを閉じるとカードが消えます。<a href="#me">「じぶん」の控え</a>でことふだコードを作って控えてください。</p>
     <p id="cards-empty" class="box">まだカードがありません。<a href="#create">言葉から作る</a>か、<a href="#pack">10連</a>を引いてください。</p>
-    <div id="cards-tools" class="filters">
-      <input id="f-text" type="search" placeholder="名前で探す" aria-label="名前で探す">
-      <select id="f-rarity" aria-label="レア度"><option value="">レア度: すべて</option><option>UR</option><option>SSR</option><option>SR</option><option>R</option><option>N</option></select>
-      <select id="f-color" aria-label="色"><option value="">色: すべて</option><option>火</option><option>氷</option><option>雷</option><option>光</option></select>
-      <select id="f-kind" aria-label="種類"><option value="">種類: すべて</option><option value="chara">キャラ</option><option value="spell">呪文</option></select>
-      <select id="f-cost" aria-label="コスト"><option value="">コスト: すべて</option><option value="1">コスト1</option><option value="2">コスト2</option><option value="3">コスト3</option></select>
-      <select id="f-sort" aria-label="並べ方"><option value="new">新しい順</option><option value="rarity">レア度順</option><option value="cost">コスト順</option><option value="name">名前順</option></select>
-    </div>
-    <p id="cards-none" class="small" hidden>条件に合うカードがありません。</p>
-    <ol id="cards-grid" class="grid5"></ol>
-    <button type="button" id="cards-more" class="wide" hidden>もっと見る</button>
-
     <details class="box" id="app-export">
       <summary>TCG-T に書き出す（カード一覧の ZIP）</summary>
       <p class="small">カードの絵と、コスト・パワー・色・特徴などをまとめた ZIP を作ります。デッキと盤面は入りません（デッキは「デッキ」の画面から書き出せます）。</p>
@@ -121,6 +109,14 @@
         <p class="small">アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
       </div>
     </details>
+    <div id="cards-tools" class="filters2">
+      <div class="frow"><input id="f-text" type="search" placeholder="名前で探す" aria-label="名前で探す"><select id="f-sort" aria-label="並べ方"><option value="new">新しい順</option><option value="rarity">レア度順</option><option value="cost">コスト順</option><option value="name">名前順</option></select></div>
+      <div class="chipf" id="f-chips"></div>
+    </div>
+    <p id="cards-none" class="small" hidden>条件に合うカードがありません。</p>
+    <ol id="cards-grid" class="grid5"></ol>
+    <button type="button" id="cards-more" class="wide" hidden>もっと見る</button>
+
 
     <p class="small">控え・別の端末へ移すのは <a href="#me">「じぶん」</a>から。</p>
   </section>
@@ -129,34 +125,42 @@
     <div id="deck-index">
       <h1>デッキ</h1>
       <p class="lead">持っているカードで20枚。同じ名前は2枚まで、UR は1種類まで。</p>
+      <p id="deck-saved" class="box savedmsg" role="status" hidden></p>
       <p id="deck-empty" class="box">まだデッキがありません。</p>
       <ul id="deck-list"></ul>
       <button type="button" id="deck-new" class="primary wide">新しいデッキを作る</button>
     </div>
     <div id="deck-edit" hidden>
-      <p class="small"><a href="#deck">‹ デッキの一覧へ</a></p>
+      <div class="deckbar">
+        <a href="#deck" class="deckbar-back" aria-label="デッキの一覧へ">‹</a>
+        <b id="deck-count" class="deckbar-count"></b>
+        <button type="button" id="deck-done">完了</button>
+        <button type="button" id="deck-battle" class="primary">このデッキで対戦</button>
+      </div>
       <input id="deck-name" maxlength="30" aria-label="デッキの名前">
-      <div class="deckhead"><b id="deck-count"></b><span><button type="button" id="deck-auto">おまかせで埋める</button> <button type="button" id="deck-clear">全部外す</button></span></div>
       <p id="deck-state" class="small" role="status"></p>
-      <p id="deck-curve" class="small"></p>
+      <div id="deck-stats" class="deckstats" aria-label="デッキの内わけ"></div>
+      <details class="box" id="deck-export">
+        <summary>TCG-T に書き出す（デッキの ZIP）</summary>
+        <p class="small">このデッキの20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。</p>
+        <button type="button" id="make" class="wide">デッキの ZIP を作る</button>
+        <p id="zipstatus" class="small" role="status"></p>
+        <div id="zipdone" class="box" hidden>
+          <a id="ziplink" class="button primary wide">ZIP を保存する</a>
+          <p>アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。<a href="howto/#app">くわしい手順</a></p>
+          <p class="small">保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。</p>
+        </div>
+      </details>
+      <div class="deckhead"><b>入っているカード</b><span><button type="button" id="deck-auto">おまかせで埋める</button> <button type="button" id="deck-clear">全部外す</button></span></div>
       <ol id="deck-cards" class="grid5"></ol>
-      <button type="button" id="deck-battle" class="primary wide" hidden>このデッキで対戦する</button>
       <h2>持っているカードから入れる</h2>
-      <div class="filters">
-        <input id="pool-text" type="search" placeholder="名前で探す" aria-label="名前で探す">
-        <select id="pool-cost" aria-label="コスト"><option value="">コスト: すべて</option><option value="1">コスト1</option><option value="2">コスト2</option><option value="3">コスト3</option></select>
+      <div class="filters2">
+        <div class="frow"><input id="pool-text" type="search" placeholder="名前で探す" aria-label="名前で探す"></div>
+        <div class="chipf" id="pool-chips"></div>
       </div>
       <p id="pool-empty" class="small">入れられるカードがありません。<a href="#pack">10連</a>や<a href="#create">言葉から作る</a>で増やせます。</p>
       <ol id="pool-cards" class="grid5"></ol>
       <button type="button" id="pool-more" class="wide" hidden>もっと見る</button>
-      <h2>TCG-T で遊ぶ</h2>
-      <button type="button" id="make" class="wide">デッキの ZIP を作る</button>
-      <p id="zipstatus" class="small" role="status"></p>
-      <div id="zipdone" class="box" hidden>
-        <a id="ziplink" class="button primary wide">ZIP を保存する</a>
-        <p>アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。<a href="howto/#app">くわしい手順</a></p>
-        <p class="small">保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。</p>
-      </div>
       <p><button type="button" id="deck-delete" class="danger"></button></p>
     </div>
   </section>
@@ -177,72 +181,68 @@
     <div class="mebanner" id="me-banner" aria-hidden="true"><div class="fan" id="me-fan"></div></div>
     <div class="mehead">
       <span class="face" id="me-face" aria-hidden="true">？</span>
-      <div>
+      <div class="mewho">
         <h1 id="me-name">ゲスト</h1>
-        <p id="me-who" class="small">ログインしていません（カードはこの端末に保存）</p>
+        <p id="me-who" class="mepill">ログインなし・カードはこの端末に保存</p>
       </div>
     </div>
+    <p class="small mefanhint" id="me-fanhint" hidden><a href="#cards">カード</a>を開いて ☆ を付けると、上に並びます。</p>
     <div class="tiles">
       <a class="tile" href="#cards"><b id="me-cards">0</b><span>カード</span></a>
       <a class="tile" href="#create"><b id="me-words">0</b><span>作った言葉</span></a>
       <a class="tile" href="#deck"><b id="me-decks">0</b><span>デッキ</span></a>
       <a class="tile gold" href="#mission"><b id="me-gold">0</b><span>金箔</span></a>
     </div>
-    <div class="box" id="me-rare-box">
+    <div class="mecard" id="me-rare-box">
       <div class="boxhead"><b>レア度の内わけ</b><a href="#cards">カードを見る ›</a></div>
       <div class="rarebar" id="me-rarebar" aria-hidden="true"></div>
       <p class="rarelegend" id="me-rarelegend"></p>
     </div>
 
-    <section class="mesec" aria-labelledby="me-rank-title">
+    <section class="mesec mecard" aria-labelledby="me-rank-title">
       <h2 id="me-rank-title">ランクマッチ <button type="button" id="me-rank-open" class="linkish">トップ10を見る ›</button></h2>
+      <p class="waitline" data-waiting="all" role="status" hidden></p>
       <div id="me-rank" class="rankme" aria-live="polite"></div>
       <div id="me-rank-in" class="pair" hidden><button type="button" id="me-stats">戦績</button><button type="button" id="me-rank-go" class="primary">相手を探す</button></div>
       <div id="me-rank-out">
-        <p class="box">ログインすると、近い強さの人と対戦してレートを競えます。カードやデッキは、ログインしなくてもこの端末に残ります。</p>
+        <p class="small">近い強さの人と対戦して、レートを競えます。カードやデッキは、ログインしなくてもこの端末に残ります。</p>
         <button type="button" id="me-login" class="primary wide">ログインする（Google・Apple）</button>
       </div>
     </section>
 
-    <section class="mesec" aria-labelledby="me-backup-title">
+    <section class="mesec mecard" aria-labelledby="me-backup-title">
       <h2 id="me-backup-title">控え・別の端末へ移す</h2>
-      <p class="small">カードとデッキは<b>このブラウザの中だけ</b>に保存されています。ブラウザのデータを消すと、なくなります。</p>
+      <p class="mestate" id="me-backup-last"></p>
       <p id="me-backup-warn" class="backupwarn" hidden></p>
-      <div class="box">
-        <p class="small" id="me-backup-last"></p>
-        <p class="small">持っているカードの言葉とデッキを、短い文字（ことふだコード）にします。控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
+      <p class="small">カードとデッキは<b>このブラウザの中だけ</b>に保存されています。ブラウザのデータを消すと、なくなります。持っているカードの言葉とデッキを短い文字（ことふだコード）にしておくと、控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
       <button type="button" id="code-make" class="primary wide">控えを作る</button>
       <textarea id="code-out" readonly rows="3" aria-label="作ったことふだコード" hidden></textarea>
       <div id="code-tools" class="actions" hidden><button type="button" id="code-copy">コピー</button><button type="button" id="code-save">ファイルに保存</button></div>
-      <h3>控えから戻す・別の端末から移す</h3>
-      <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
-      <button type="button" id="code-load">コードを読み込む</button>
-      <p class="small">ファイル（保存したコード、または TCG-T で書き出した ZIP）からも読み込めます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
-      <label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label>
+      <details class="medetails">
+        <summary>控えから戻す・別の端末から移す</summary>
+        <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
+        <div class="actions"><button type="button" id="code-load">コードを読み込む</button><label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label></div>
+        <p class="small">ファイルは、保存したコードか、TCG-T で書き出した ZIP が使えます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
+      </details>
       <p id="transfer-status" class="small warn" role="status"></p>
-          </div>
-      <p class="small">TCG-T（アプリ）で使う ZIP は、<a href="#cards">カード</a>の画面と<a href="#deck">デッキ</a>の画面から書き出せます。</p>
+      <p class="small mefoot">TCG-T（アプリ）で使う ZIP は、<a href="#cards">カード</a>の画面と<a href="#deck">デッキ</a>の画面から書き出せます。</p>
     </section>
 
-    <section class="mesec" aria-labelledby="me-set-title">
+    <section class="mesec mecard" aria-labelledby="me-set-title">
       <h2 id="me-set-title">設定</h2>
-      <div class="box">
-        <label class="setrow"><span>対戦の場面を自動で進める<br><span class="small">押さなくても、少しして次の場面へ</span></span><span class="toggle"><input type="checkbox" id="me-auto"><span></span></span></label>
-        <label class="setrow"><span>はじめの演出を飛ばす</span><span class="toggle"><input type="checkbox" id="me-skip"><span></span></span></label>
-      </div>
+      <label class="setrow"><span>対戦の場面を自動で進める<br><span class="small">押さなくても、少しして次の場面へ</span></span><span class="toggle"><input type="checkbox" id="me-auto"><span></span></span></label>
+      <label class="setrow"><span>はじめの演出を飛ばす</span><span class="toggle"><input type="checkbox" id="me-skip"><span></span></span></label>
     </section>
 
-    <section class="mesec" id="me-account" aria-labelledby="me-acc-title" hidden>
+    <section class="mesec mecard" id="me-account" aria-labelledby="me-acc-title" hidden>
       <h2 id="me-acc-title">アカウント</h2>
-      <div class="box">
-        <label class="field">相手に見せる名前（12文字まで・ランキングにも載ります）<input id="me-name-in" maxlength="12" autocomplete="off" placeholder="ななし"></label>
-        <p class="small" id="me-login-line"></p>
-        <div class="pair quiet">
-          <button type="button" id="me-logout">ログアウト</button>
-          <button type="button" id="me-forget" class="danger">レートと戦績を消す</button>
-        </div>
+      <label class="field">相手に見せる名前（12文字まで・ランキングにも載ります）<input id="me-name-in" maxlength="12" autocomplete="off" placeholder="ななし"></label>
+      <p class="small" id="me-login-line"></p>
+      <div class="pair quiet">
+        <button type="button" id="me-logout">ログアウト</button>
+        <button type="button" id="me-forget" class="danger">サーバーのデータを消す</button>
       </div>
-      <p class="small">ログアウトしても、この端末のカードとデッキは消えません。</p>
+      <p class="small">ログインしているあいだ、カードとデッキはアカウントにも預けます。別の端末で同じアカウントにログインすると、同じカードで遊べます。ログアウトしても、この端末のカードとデッキは消えません。</p>
       <p id="me-msg" class="small" role="status"></p>
     </section>
   </section>
@@ -295,6 +295,7 @@
 
       <div class="modepanel" data-panel="rank" hidden>
         <p class="lead">近い強さの人と自動で組み、勝ち負けでレートが動きます。</p>
+        <p class="waitline" data-waiting="all" role="status" hidden></p>
         <div id="rank-me" class="rankme" aria-live="polite"></div>
         <p id="online-account" class="small" role="status"></p>
         <button type="button" id="online-login" class="primary wide">ログインする（Google・Apple）</button>
@@ -318,6 +319,7 @@
       <h1 id="online-wait-title">相手を待っています</h1>
       <p class="lead" id="online-wait-lead"></p>
       <p id="online-code-show" class="codebig" role="status"></p>
+      <p class="waitline" id="online-wait-count" data-waiting="search" hidden></p>
       <p class="small" id="online-wait-note"></p>
       <div id="online-cpu-offer" class="box" hidden>
         <p>相手がなかなか見つかりません。CPU と対戦しますか？（レートは変わりません）</p>
@@ -377,6 +379,7 @@
 <script src="assets/tutorial.js"></script>
 <script src="assets/scenes.js"></script>
 <script src="assets/online.js"></script>
+<script src="assets/sync.js"></script>
 <script src="assets/view-battle.js"></script>
 <script src="assets/view-mission.js"></script>
 <script src="assets/view-me.js"></script>

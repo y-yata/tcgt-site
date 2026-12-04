@@ -42,9 +42,20 @@
     }
     function refresh() { draw(); paint(); onChange(); }
 
+    // お気に入り（持っているカードだけ）。「じぶん」の上の飾りに出る
+    const fav = Store.has(card.name) ? button('', () => {
+      Store.setFav(card.name, !Store.isFav(card.name)); paintFav(); onChange();
+    }, 'favbtn') : null;
+    function paintFav() {
+      const on = Store.isFav(card.name);
+      fav.textContent = on ? '★ お気に入り' : '☆ お気に入りにする';
+      fav.setAttribute('aria-pressed', String(on));
+    }
+    if (fav) paintFav();
+
     paint();
     return draw().then(() => modal(stage,
-      el('div', { className: 'actions' }, ...shareButtons(card, t => { status.textContent = t; })), status, panel, ...extra));
+      el('div', { className: 'actions' }, ...(fav ? [fav] : []), ...shareButtons(card, t => { status.textContent = t; })), status, panel, ...extra));
   }
 
   window.UI.cardDetail = cardDetail;

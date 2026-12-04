@@ -6,16 +6,15 @@
   const PAGE = 60;
   let shown = PAGE;
 
-  const filters = () => ({
-    text: $('f-text').value.trim().normalize('NFKC'), rarity: $('f-rarity').value, color: $('f-color').value,
-    kind: $('f-kind').value, cost: $('f-cost').value, sort: $('f-sort').value,
-  });
+  const G = window.UI.CHIP_GROUPS;
+  const chips = window.UI.chipFilter($('f-chips'), [G.rarity, G.cost, G.color, G.kind,
+    { key: 'fav', label: '印', opts: [{ v: 'fav', t: '★ お気に入り' }] }], () => { shown = PAGE; render(); }, $('f-text').parentElement);
+  const filters = () => ({ text: $('f-text').value.trim().normalize('NFKC'), sort: $('f-sort').value });
 
   function list() {
     const f = filters();
-    const items = Store.cards().map(x => ({ at: x.at, card: Store.cardOf(x.name) })).filter(({ card: c }) =>
-      (!f.text || c.name.includes(f.text)) && (!f.rarity || c.rarity === f.rarity) && (!f.color || c.el.item.label === f.color)
-      && (!f.kind || (f.kind === 'spell') === c.isSpell) && (!f.cost || String(c.cost) === f.cost));
+    const items = Store.cards().map(x => ({ at: x.at, fav: x.fav || 0, card: Store.cardOf(x.name) })).filter(({ card: c, fav }) =>
+      (!f.text || c.name.includes(f.text)) && window.UI.chipMatch(chips, c) && chips.has('fav', fav ? 'fav' : ''));
     const by = {
       new: (a, b) => b.at - a.at,
       rarity: (a, b) => RANK[b.card.rarity] - RANK[a.card.rarity] || b.at - a.at,
@@ -45,15 +44,17 @@
     $('gold-add').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
     $('storage-warn').hidden = Store.persistent();
     const items = list();
-    $('cards-grid').replaceChildren(...items.slice(0, shown).map(({ card }) =>
-      el('li', {}, thumb(card, () => openCard(card)), el('span', { className: 'nm', textContent: card.name }))));
+    $('cards-grid').replaceChildren(...items.slice(0, shown).map(({ card, fav }) =>
+      el('li', { className: fav ? 'isfav' : '' }, thumb(card, () => openCard(card)),
+        el('span', { className: 'nm', textContent: card.name }),
+        ...(fav ? [el('span', { className: 'favmark', textContent: '★', title: 'お気に入り' })] : []))));
     $('cards-more').hidden = items.length <= shown;
     $('cards-none').hidden = !total || items.length > 0;
     $('app-export').hidden = !total;
     if ($('app-export').open) exportState();
   }
 
-  for (const id of ['f-text', 'f-rarity', 'f-color', 'f-kind', 'f-cost', 'f-sort']) $(id).oninput = () => { shown = PAGE; render(); };
+  for (const id of ['f-text', 'f-sort']) $(id).oninput = () => { shown = PAGE; render(); };
   $('cards-more').onclick = () => { shown += PAGE; render(); };
 
   /* ── TCG-T へ書き出す（カード一覧の ZIP） ── */

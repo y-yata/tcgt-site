@@ -41,7 +41,7 @@
   $('code-save').onclick = () => { download(new Blob([$('code-out').value], { type: 'text/plain' }), 'kotofuda-cards.txt'); Store.markBackedUp(); say('ファイルに保存しました。'); };
 
   function apply(result) {
-    const { added, decks } = Store.merge(result.cards, result.decks, result.looks, result.gold, result.mission);
+    const { added, decks } = Store.merge(result.cards, result.decks, result.looks, result.gold, result.mission, result.favs || []);
     say(`読み込みました: 新しいカード${added}枚・デッキ${decks}個` + (result.skipped ? `（読めなかったもの ${result.skipped}件）` : '') + `。もう持っているカードはそのままです。`);
   }
   $('code-load').onclick = () => {
@@ -73,7 +73,7 @@
     $('me-rarelegend').replaceChildren(...RARITIES.map(r => { const m = el('em'); m.style.background = RARE_COLOR[r]; return el('span', {}, m, `${r} ${count[r]}`); }));
   }
 
-  /* ── 上の飾り: 持っているカードのうち、見た目のレア度が高い順に5枚（試し・2026-12-04） ── */
+  /* ── 上の飾り: お気に入りのカード（新しく付けた順）。足りない分は、見た目のレア度が高い順で埋めて5枚 ── */
   // まだカードが無い人には、見本の言葉のカードを薄く出す
   const SAMPLE = ['さくら', 'ほしぞら', 'いなずま', 'こおり', 'たいよう'];
   const FAN = 5;
@@ -83,9 +83,12 @@
     const rank = c => RARITIES.indexOf(window.UI.lookRarity(Store.cardOf(c.name)));
     // 同じレア度なら、キャラを先に（呪文は光や炎の背景だけなので、飾りとしては弱い）
     const chara = c => (Store.cardOf(c.name).isSpell ? 0 : 1);
+    const favs = Store.favorites().slice(0, FAN);
+    const rest = owned.filter(c => !c.fav).sort((a, b) => rank(b) - rank(a) || chara(b) - chara(a) || b.at - a.at);
     const picks = owned.length
-      ? owned.slice().sort((a, b) => rank(b) - rank(a) || chara(b) - chara(a) || b.at - a.at).slice(0, FAN).map(c => Store.cardOf(c.name))
+      ? favs.concat(rest).slice(0, FAN).map(c => Store.cardOf(c.name))
       : SAMPLE.map(w => Store.cardOf(w));
+    $('me-fanhint').hidden = !owned.length || favs.length > 0;
     const key = (owned.length ? '' : 'sample:') + picks.map(c => c.name + Store.lookOf(c.name)).join('|');
     $('me-banner').classList.toggle('sample', !owned.length);
     if (key === fanKey) return;
@@ -176,7 +179,9 @@
     const face = name ? [...name][0] : '？';
     $('me-face').textContent = face; $('me-chip-face').textContent = face;
     $('me-name').textContent = name || (account.inside ? 'ななし' : 'ゲスト');
-    $('me-who').textContent = account.inside ? 'ログイン中' : 'ログインしていません（カードはこの端末に保存）';
+    const sync = window.Sync ? window.Sync.status() : 'off';
+    $('me-who').textContent = !account.inside ? 'ログインなし・カードはこの端末に保存'
+      : { ok: 'ログイン中・カードはアカウントに保存', busy: 'ログイン中・カードを合わせています…', error: 'ログイン中・カードを送れませんでした（あとでまた試します）' }[sync] || 'ログイン中';
     $('me-account').hidden = !account.inside;
     $('me-login-line').textContent = account.inside ? `ログイン中: ${account.email || 'Google か Apple'}` : '';
     $('me-rank-in').hidden = !account.inside; $('me-rank-out').hidden = account.inside;
@@ -216,13 +221,14 @@
     await window.BattleView.refreshAccount();
     await loadAccount(); loadRank();
   };
+  if (window.Sync) window.Sync.watch(() => { if (account.known) renderWho(); });
   $('me-forget').onclick = async () => {
-    if (!confirm('ランクマッチのレート・戦績と、相手に見せる名前を、サーバーから消します。元に戻せません。よろしいですか？')) return;
+    if (!confirm('ランクマッチのレート・戦績、相手に見せる名前、アカウントに預けたカードとデッキを、サーバーから消します。元に戻せません（この端末のカードとデッキは残ります）。よろしいですか？')) return;
     $('me-forget').disabled = true;
     const r = await window.Online.forget();
     $('me-forget').disabled = false;
     $('me-msg').textContent = r.ok ? 'サーバーのデータを消しました。' : r.message;
-    if (r.ok) { window.BattleView.refreshAccount(); loadRank(); }
+    if (r.ok) { if (window.Sync) await window.Sync.stop(); window.BattleView.refreshAccount(); loadRank(); }
   };
 
   /* ── 設定 ── */
@@ -243,13 +249,15 @@
   }
   Store.subscribe(() => { chip(); if (window.UI.current() === 'me') { renderFan(); renderCounts(); renderBackup(); } });
   chip();
+  let stopWaiting = () => {};   // いま相手を探している人の数を聞くのを止める
   register('me', {
     show() {
       $('me-msg').textContent = ''; say('');
       render();
       loadAccount().then(loadRank);
       startMotion();
+      stopWaiting = window.Online.watchWaiting();
     },
-    leave: stopMotion,
+    leave() { stopMotion(); stopWaiting(); stopWaiting = () => {}; },
   });
 })();
