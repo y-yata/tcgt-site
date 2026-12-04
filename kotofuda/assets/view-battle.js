@@ -132,7 +132,7 @@
     $('online-wait-title').textContent = rank ? '相手を探しています' : '相手を待っています';
     $('online-wait-lead').textContent = rank ? `近い強さの相手を探しています（あなたのレート ${o.rating ?? 1500}）。` : 'この合言葉を、相手に伝えてください。';
     $('online-code-show').textContent = rank ? `${o.waited || 0}秒` : o.code || '';
-    $('online-wait-note').textContent = rank ? '見つかると、すぐ対戦が始まります。待つほど、強さの離れた相手とも組みます。' : '相手が「合言葉で入る」に入れると、対戦が始まります。部屋は30分で閉じます。';
+    $('online-wait-note').textContent = rank ? '見つかると、すぐ対戦が始まります。待つほど、強さの離れた相手とも組みます。' : '相手が「友達」の欄に合言葉を入れて「入る」を押すと、対戦が始まります。部屋は30分で閉じます。';
     const offer = rank && (o.waited || 0) >= CPU_OFFER_SECONDS;
     $('online-cpu-offer').hidden = !offer;
   }
