@@ -27,7 +27,7 @@
     }));
   }
 
-  const usableVersion = v => v === window.CardCore.CARD_VERSION.id;
+  const usableVersion = v => v === window.CardCore.CARD_VERSION.id || (window.CardCore.CARD_VERSION.same || []).includes(v);
   const usableName = n => typeof n === 'string' && n.length > 0 && n.length <= 40;
 
   function decode(raw) {
@@ -105,7 +105,7 @@
         if (code === 'KF-RES') continue;
         if (!usableName(item && item.name) || !usableVersion(ver)) { skipped++; continue; }
         const card = window.Store.cardOf(item.name);
-        if (card.name !== item.name || window.DeckZip.codeOf(card) !== code) { skipped++; continue; }
+        if (card.name !== item.name || window.DeckZip.codeOf({ name: card.name, ver }) !== code) { skipped++; continue; }
         byCode.set(code, card.name);
         names.push(card.name);
       }
