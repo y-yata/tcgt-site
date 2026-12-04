@@ -8,6 +8,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const A = '/tcg-t/assets/motion/';
+  const en = document.documentElement.lang === 'en'; // 英語のページでは英語版の画面を流す
   document.documentElement.classList.add('motion');
 
   /* ---- 背景の列 ---- */
@@ -18,7 +19,7 @@
     d.className = kind === 'k' ? 'hw-card' : 'hw-phone';
     const img = new Image();
     img.alt = ''; img.decoding = 'async';
-    img.src = A + (kind === 'k' ? 'k-' : 't-') + name + '.webp';
+    img.src = A + (kind === 'k' ? 'k-' : (en ? 't-en-' : 't-')) + name + '.webp';
     d.append(img);
     return d;
   }
