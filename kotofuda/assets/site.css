@@ -394,6 +394,16 @@ button.trashbtn { font:inherit; cursor:pointer; }
 .ranking { width: 100%; border-collapse: collapse; }
 .ranking td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
 .ranking td:nth-child(3), .ranking td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
+/* ランクの欄にいつも出す、自分の順位（上）とトップ10（下） */
+.rankme { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; margin:10px 0; padding:12px 14px; border-radius:12px; background:var(--paper); border:1px solid var(--line); font-size:14px; }
+.rankme .label { font-size:12px; color:var(--muted); margin-right:4px; }
+.rankme .big { font-size:24px; line-height:1.1; }
+.rankme .sep { margin-left:10px; color:var(--muted); }
+.rankme:empty { display:none; }
+.rankboard { margin-top:16px; }
+.rankboard h2 { font-size:14px; margin:0 0 4px; }
+.ranking td:first-child { width:3.5em; white-space:nowrap; }
+.ranking td:nth-child(2) { overflow-wrap:anywhere; }
 .ranking tr.mine td { font-weight: 700; background: var(--paper2, rgba(0,0,0,.05)); }
 
 /* 押す所は高さ 44px 以上が基本。盤面の上の小さな部品（カード・±・細い帯）は、盤面の寸法を優先して外す */
@@ -426,6 +436,10 @@ footer p { margin:0; }
 
 /* 盤面の整理（2026-12-04）: 対戦中は上のメニューを隠す。枚数は同じ形の小さな札にそろえる */
 body.in-battle .tabs { display:none; }
+/* 帯の広告（assets/ads.js）。本文と足もとのあいだに1か所。押すボタンから離すため上下に余白をとり、「広告」と書く。対戦中は出さない */
+.adslot { max-width:680px; margin:40px auto 0; padding:0 16px; }
+.adslot::before { content:'広告'; display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.adslot[hidden], body.in-battle .adslot { display:none; }
 body.in-battle main { padding-top:8px; }
 .bar small, .foe-row small { display:inline-flex; align-items:center; gap:6px; }
 .stat, button.trashbtn.stat { font-size:12px; line-height:1.9; color:var(--sub); background:var(--panel); border:1px solid var(--line); border-radius:99px; padding:0 10px; white-space:nowrap; font-variant-numeric:tabular-nums; }

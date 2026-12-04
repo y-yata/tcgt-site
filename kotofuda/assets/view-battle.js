@@ -82,6 +82,7 @@
     const now = ['cpu', 'friend', 'rank'].includes(pref(MODE_KEY, '')) ? pref(MODE_KEY, '') : 'cpu';
     for (const b of $('battle-mode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === now));
     for (const p of document.querySelectorAll('#battle-setup .modepanel')) p.hidden = !p.dataset.panel.split(' ').includes(now);
+    if (now === 'rank') loadBoard();
     $('battle-back').hidden = $('battle-resume').hidden && $('online-resume').hidden;
   }
 
@@ -147,6 +148,7 @@
     $('online-login').hidden = inside; $('online-logout').hidden = !inside; $('online-forget').hidden = !inside;
     $('online-rank').className = inside ? 'primary wide' : 'wide';   // 朱の主役は、次に押すもの1つ（ログイン前はログイン）
     if (inside) $('online-google').replaceChildren();
+    if (!document.querySelector('#battle-setup [data-panel="rank"]').hidden) loadBoard(true);   // ログインの状態が分かったら、自分の順位を読み直す
   }
   /** 「Google でログイン」: Google のボタンを出す（Google のスクリプトを読み込むのは、ここが初めて） */
   async function startLogin() {
@@ -194,6 +196,7 @@
     if (!game || game.online !== o) return;
     const last = p.ok && p.recent[0];
     o.rated = last ? { before: last.before, after: last.after } : { none: true };
+    board.at = 0;   // 対戦の前の画面に戻ったら、順位を読み直す
     render();
   }
   const ratedText = () => { const r = game.online && game.online.rated; return r && r.after !== undefined ? `レート ${r.before} → ${r.after}（${r.after >= r.before ? '+' : ''}${r.after - r.before}）` : ''; };
@@ -210,15 +213,39 @@
       el('p', { textContent: `${p.rated_games}戦　${p.wins}勝 ${p.losses}敗${p.draws ? ` ${p.draws}分` : ''}` }),
       rows.length ? el('ol', { className: 'logfull' }, ...rows) : el('p', { className: 'small', textContent: 'まだランクマッチで遊んでいません。' }));
   }
-  /** ランキングの窓: 上位の人と、自分の順位 */
+  /**
+   * ランクの欄に、いつも出しておくもの: 自分の順位とレート（上）と、トップ10（下）。
+   * 欄を開くたびに読み直す（ただし 30 秒以内なら前の結果を使う。対戦のあと・ログインのあとは force で読み直す）
+   */
+  let board = { at: 0, busy: false };
+  const rankRow = (r, mine) => el('tr', { className: mine ? 'mine' : '' },
+    el('td', { textContent: `${r.rank}位` }), el('td', { textContent: r.name }),
+    el('td', { textContent: String(r.rating) }), el('td', { textContent: `${r.games}戦` }));
+  async function loadBoard(force = false) {
+    if (board.busy || (!force && Date.now() - board.at < 30000)) return;
+    board.busy = true;
+    const p = await window.Online.ranking();
+    board = { at: p.ok ? Date.now() : 0, busy: false };
+    if (!p.ok) { $('rank-top').replaceChildren(el('p', { className: 'small', textContent: 'ランキングを読み込めませんでした。' })); return; }
+    const top = p.top.slice(0, 10);
+    $('rank-top').replaceChildren(top.length
+      ? el('table', { className: 'ranking' }, el('tbody', {}, ...top.map(r => rankRow(r, r.me))))
+      : el('p', { className: 'small', textContent: 'まだ、だれも載っていません。最初の1人になれます。' }));
+    const signedIn = window.Online.known() && !$('online-logout').hidden;
+    $('rank-me').replaceChildren(...(p.me
+      ? [el('span', { className: 'label', textContent: 'あなた' }),
+        el('b', { className: 'big', textContent: `${p.me.rank}位` }), el('span', { textContent: ` / ${p.total}人` }),
+        el('span', { className: 'sep', textContent: 'レート ' }), el('b', { textContent: String(p.me.rating) }),
+        el('span', { className: 'sep', textContent: `${p.me.games}戦` })]
+      : [el('span', { textContent: signedIn ? 'ランクマッチで1戦すると、順位がつきます（レートは 1500 から）。' : 'ログインして1戦すると、ここにあなたの順位とレートが出ます。' })]));
+  }
+  /** ランキングの窓: 上位 50 人と、自分の順位 */
   async function showRanking() {
     onlineMsg('ランキングを読み込んでいます…'); onlineBusy(true);
     const p = await window.Online.ranking();
     onlineBusy(false); onlineMsg(p.ok ? '' : p.message);
     if (!p.ok) return;
-    const row = (r, mine) => el('tr', { className: mine ? 'mine' : '' },
-      el('td', { textContent: `${r.rank}位` }), el('td', { textContent: r.name }),
-      el('td', { textContent: String(r.rating) }), el('td', { textContent: `${r.games}戦` }));
+    const row = rankRow;
     const rows = p.top.map(r => row(r, r.me));
     const outside = p.me && !p.top.some(r => r.me);
     modal(el('h3', { textContent: 'ランクマッチのランキング' }),
@@ -753,13 +780,14 @@
   $('online-stats').onclick = showStats;
   $('online-ranking').onclick = showRanking;
   $('online-login').onclick = startLogin;
-  $('online-logout').onclick = async () => { await window.Online.logout(); $('online-resume').hidden = true; onlineMsg('ログアウトしました。'); $('online-account').textContent = 'ランクマッチには、ログインが要ります。'; $('online-login').hidden = false; $('online-logout').hidden = true; $('online-forget').hidden = true; };
+  $('online-logout').onclick = async () => { await window.Online.logout(); $('online-resume').hidden = true; onlineMsg('ログアウトしました。'); $('online-account').textContent = 'ランクマッチには、ログインが要ります。'; $('online-login').hidden = false; $('online-logout').hidden = true; $('online-forget').hidden = true; loadBoard(true); };
   $('online-forget').onclick = async () => {
     if (!confirm('ランクマッチのレート・戦績と、相手に見せる名前を、サーバーから消します。元に戻せません。よろしいですか？')) return;
     onlineBusy(true);
     const r = await window.Online.forget();
     onlineBusy(false);
     onlineMsg(r.ok ? 'サーバーのデータを消しました。' : r.message);
+    if (r.ok) loadBoard(true);
   };
   showAccount(false);
   const stopWaiting = () => { if (window.Online.searching()) window.Online.rankLeave(); else window.Online.cancel(); leaveOnline(true); };

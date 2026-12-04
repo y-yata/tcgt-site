@@ -127,6 +127,8 @@
   function register(name, view) { views[name] = view; }
   function route() {
     const hash = location.hash.slice(1);
+    // 共有リンク（#n=名前）は、読んだらすぐ URL から消す。ページの URL を読む外のスクリプト（広告など）に、入れた言葉を渡さないため
+    if (hash.startsWith('n=')) history.replaceState(null, '', location.pathname + location.search);
     const [name, arg] = hash.startsWith('n=') ? ['create', hash] : hash.split('/');
     const next = views[name] ? name : 'create';
     if (currentName && currentName !== next && views[currentName].leave) views[currentName].leave();

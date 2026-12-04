@@ -231,13 +231,18 @@
 
       <div class="modepanel" data-panel="rank" hidden>
         <p class="lead">近い強さの人と自動で組み、勝ち負けでレートが動きます。</p>
+        <div id="rank-me" class="rankme" aria-live="polite"></div>
         <p id="online-account" class="small" role="status"></p>
         <button type="button" id="online-login" class="primary wide">Google でログイン</button>
         <div id="online-google"></div>
         <button type="button" id="online-rank" class="wide">ランクマッチの相手を探す</button>
+        <section class="rankboard" aria-labelledby="rank-top-title">
+          <h2 id="rank-top-title">トップ10</h2>
+          <div id="rank-top"><p class="small">読み込んでいます…</p></div>
+        </section>
         <div class="pair">
           <button type="button" id="online-stats">戦績</button>
-          <button type="button" id="online-ranking">ランキング</button>
+          <button type="button" id="online-ranking">50位まで見る</button>
         </div>
         <p class="small">名前とレートはランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。デッキのカードの名前もサーバーに送られ、出したカードは相手に見えます。<a href="notes/">注意書き</a></p>
         <div class="pair quiet">
@@ -281,6 +286,7 @@
   </section>
   <noscript><p class="warn">このページは JavaScript を使います。</p></noscript>
 </main>
+<aside class="adslot" id="ad-slot" aria-label="広告" hidden></aside>
 <footer>
   <p>カードの絵は画像生成 AI で作った素材の組み合わせです。</p>
   <p class="footlinks"><a href="howto/">遊び方</a><a href="notes/">注意書き</a><a href="https://aiyabane.com/">AIyabane</a></p>
@@ -315,5 +321,6 @@
   UI.register('battle', window.BattleView);
   UI.start();
 </script>
+<script src="assets/ads.js"></script>
 </body>
 </html>

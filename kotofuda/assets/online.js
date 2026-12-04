@@ -27,12 +27,20 @@
   const remembered = () => { try { return (JSON.parse(localStorage.getItem(KEY) || 'null') || {}).id || ''; } catch (e) { return ''; } };
 
   /** 接続して、匿名で入る。2回目からは、すぐ返る */
-  function ready() {
-    if (!loading) loading = (async () => {
+  let connecting = null;
+  /** 接続だけする（匿名では入らない）。ランキングを見るだけのときに使う */
+  function connect() {
+    if (!connecting) connecting = (async () => {
       if (!window.ONLINE) await script('gen/online-config.js');
       if (!window.ONLINE || !window.ONLINE.url) throw new Error('オンライン対戦の接続先が設定されていません');
       if (!window.supabase) await script('gen/supabase.js');
       client = window.supabase.createClient(window.ONLINE.url, window.ONLINE.key, { auth: { storageKey: AUTH_KEY } });
+    })().catch(e => { connecting = null; throw e; });
+    return connecting;
+  }
+  function ready() {
+    if (!loading) loading = (async () => {
+      await connect();
       const { data } = await client.auth.getSession();
       if (!data.session) {
         const { error } = await client.auth.signInAnonymously();
@@ -43,9 +51,9 @@
   }
 
   /** 関数を呼ぶ。返り値は { ok, status, body }。通信そのものの失敗は status 0 */
-  async function call(fn, body) {
+  async function call(fn, body, peek = false) {
     try {
-      await ready();
+      await (peek ? connect() : ready());
       const r = await client.functions.invoke(fn, { body });
       if (!r.error) return { ok: true, status: 200, body: r.data || {} };
       const res = r.error.context;
@@ -251,9 +259,9 @@
         return { ok: true };
       } catch (e) { return { ok: false, message: 'ログインの部品を読み込めませんでした。' }; }
     },
-    /** ランクマッチのランキング（上位と、自分の順位） */
+    /** ランクマッチのランキング（上位と、自分の順位）。まだオンラインを使っていない人は、匿名で入らずに見るだけ（me は null） */
     async ranking() {
-      const r = await call('kotofuda-ranking', {});
+      const r = await call('kotofuda-ranking', {}, true);
       return r.ok ? { ok: true, ...r.body } : { ok: false, message: message(r) };
     },
     /** ことふだのデータ（表示名・レート・戦績）をサーバーから消す。ログインは残る */
@@ -265,7 +273,7 @@
     async logout() {
       stopWatching(); stopSearch(); match = null; remember();
       if (client) await client.auth.signOut().catch(() => {});
-      loading = null; client = null;
+      loading = null; connecting = null; client = null;
     },
     /** 待っている部屋を閉じる（相手が入る前だけ） */
     async cancel() {

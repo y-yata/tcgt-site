@@ -19,4 +19,9 @@ window.SITE = {
     freePerDay: 5,                     // 1日に無料で引ける回数（仮。配分は未決）
     maxBonusPerDay: 5,                 // 動画の広告で増やせる回数の上限（仮。広告の許可が出るまで使わない）
   },
+  /** 帯の広告（AdSense・assets/ads.js）。空のあいだは出さない。審査が通ったら、AdSense の画面の値を入れる */
+  ads: {
+    client: '',                        // 発行者 ID（ca-pub-…）
+    slot: '',                          // 広告ユニットの ID（数字）
+  },
 };
