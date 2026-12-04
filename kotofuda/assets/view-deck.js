@@ -36,8 +36,13 @@
       const cover = entries(d).sort((a, b) => RANK[b.card.rarity] - RANK[a.card.rarity])[0];
       const row = el('a', { className: 'deckrow', href: '#deck/' + d.id });
       if (cover) { const t = thumb(cover.card); t.tabIndex = -1; row.append(t); } else row.append(el('span', { className: 'thumb blank' }));
-      row.append(el('span', { className: 'deckinfo' }, el('b', { textContent: d.name }),
-        el('small', { textContent: problems.length ? problems[0] : `${Store.deckCount(d)}枚・遊べます`, className: problems.length ? 'warn' : '' }),
+      const ready = !problems.length;
+      const n = Store.deckCount(d);
+      const name = el('span', { className: 'deckname' }, el('b', { textContent: d.name }));
+      if (ready) name.insertAdjacentHTML('beforeend', '<svg class="deckok" viewBox="0 0 16 16" role="img" aria-label="対戦に使えます"><circle cx="8" cy="8" r="7"/><path d="M4.8 8.3l2.1 2.1 4.3-4.6"/></svg>');
+      row.append(el('span', { className: 'deckinfo' }, name,
+        el('small', { className: 'deckcount' + (ready ? '' : ' warn') },
+          el('b', { textContent: String(n) }), ' / 20', ready ? null : el('span', { textContent: n < 20 ? `あと${20 - n}枚` : n > 20 ? `${n - 20}枚多い` : problems[0] })),
         miniStats(d)));
       const rename = button('名前を変える', () => renameDialog(d), 'deckact');
       const out = button('TCG-T へ', () => exportDeck(d), 'deckact');
@@ -71,13 +76,15 @@
     let url = '';
     const close = window.UI.modal(el('h2', { textContent: 'TCG-T に書き出す' }),
       el('p', { className: 'small', textContent: `「${d.name}」の20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。` }), status, done,
-      window.UI.tcgtCard('まだ入れていなければ。盤面ごと取り込んで、引きや回りを一人で試せます。ショップ大会の対戦を記録して、勝率や相性を見ることもできます。'));
+      el('p', { className: 'small getapp' }, 'TCG-T アプリは ',
+        el('a', { href: window.UI.TCGT.ios, target: '_blank', rel: 'noopener', textContent: 'App Store' }), ' ・ ',
+        el('a', { href: window.UI.TCGT.android, target: '_blank', rel: 'noopener', textContent: 'Google Play' }), ' から'));
     try {
       const blob = await window.DeckZip.build(d.name, entries(d), (i, n) => { status.textContent = `作っています… ${i} / ${n}`; });
       url = URL.createObjectURL(blob);
       const link = el('a', { className: 'button primary wide', href: url, download: 'kotofuda-deck.zip', textContent: 'ZIP を保存する' });
       if (window.UI.hosted) link.onclick = e => { e.preventDefault(); window.UI.download(blob, 'kotofuda-deck.zip'); };
-      const how = el('p', {}, 'アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。', el('a', { href: 'howto/#app', textContent: 'くわしい手順' }));
+      const how = el('p', { className: 'small' }, 'TCG-T アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。', el('a', { href: 'howto/#app', textContent: 'くわしい手順' }));
       done.replaceChildren(link, how, el('p', { className: 'small', textContent: '保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。' }));
       done.hidden = false;
       link.focus({ preventScroll: true });   // 窓を開いたときに、紹介のリンクに印が付かないように

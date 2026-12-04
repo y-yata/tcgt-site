@@ -197,11 +197,9 @@
     $('me-rank').replaceChildren(el('span', { className: 'small', textContent: '読み込んでいます…' }));
     const p = await window.Online.ranking();
     if (!p.ok) { $('me-rank').replaceChildren(el('span', { className: 'small', textContent: 'ランキングを読み込めませんでした。' })); return; }
+    $('me-rank').classList.toggle('has', !!p.me);
     $('me-rank').replaceChildren(...(p.me
-      ? [el('span', { className: 'label', textContent: 'あなた' }),
-        el('b', { className: 'big', textContent: `${p.me.rank}位` }), el('span', { textContent: ` / ${p.total}人` }),
-        el('span', { className: 'sep', textContent: 'レート ' }), el('b', { textContent: String(p.me.rating) }),
-        el('span', { className: 'sep', textContent: `${p.me.games}戦` })]
+      ? window.BattleView.rankCard(p.me, p.total)
       : [el('span', { textContent: account.inside ? 'ランクマッチで1戦すると、順位がつきます（レートは 1500 から）。' : `いま ${p.total}人が載っています。ログインして1戦すると、あなたの順位とレートが出ます。` })]));
   }
   $('me-name-in').onchange = () => {

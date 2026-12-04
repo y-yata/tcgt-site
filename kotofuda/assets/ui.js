@@ -80,13 +80,14 @@
   function tcgtCard(lead, { compact = false } = {}) {
     const ext = (href, text, cls = '') => el('a', { href, textContent: text, target: '_blank', rel: 'noopener', className: cls });
     const icon = el('img', { className: 'tcgticon', src: 'assets/tcgt-icon.webp', alt: '', width: 44, height: 44, loading: 'lazy' });
-    // できること（配信中の版にあるものだけ。ガイド: aiyabane.com/tcg-t/guide/records/）
-    const feats = ['一人回し', '対戦の記録', '勝率のダッシュボード', '相性表'];
+    // できること（配信中の版にあるものだけ）。押すと、その機能のガイドへ
+    const G = 'https://aiyabane.com/tcg-t/guide/';
+    const feats = [['一人回し', G + 'solo/'], ['対戦の記録', G + 'records/'], ['勝率のダッシュボード', G + 'records/#dashboard'], ['相性表', G + 'records/#matrix']];
     return el('aside', { className: 'tcgtcard' + (compact ? ' compact' : '') }, icon,
       el('div', { className: 'tcgtbody' },
         el('p', { className: 'tcgthead' }, el('b', { textContent: 'TCG-T' }), el('span', { textContent: 'カードゲームのアプリ（iPhone・Android）' })),
         el('p', { className: 'tcgtlead', textContent: lead }),
-        el('ul', { className: 'tcgtfeats' }, ...feats.map(t => el('li', { textContent: t }))),
+        el('ul', { className: 'tcgtfeats' }, ...feats.map(([t, href]) => el('li', {}, ext(href, t)))),
         el('p', { className: 'tcgtlinks' }, ext(TCGT.ios, 'App Store'), ext(TCGT.android, 'Google Play'), ext(TCGT.about, 'くわしく', 'more'))));
   }
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
@@ -151,7 +152,9 @@
     dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
     document.body.append(dialog);
+    dialog.tabIndex = -1;
     dialog.showModal();
+    dialog.focus();   // 最初のリンクに枠が付かないよう、窓そのものに焦点を置く（Tab で中へ進める）
     return close;
   }
   async function cardView(card) {
@@ -264,5 +267,5 @@
   function start() { window.addEventListener('hashchange', route); route(); }
   const current = () => currentName;
 
-  window.UI = { hosted, $, el, button, tcgtCard, chipFilter, CHIP_GROUPS, chipMatch, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, tilt, wait, register, start, current };
+  window.UI = { hosted, $, el, button, tcgtCard, TCGT, chipFilter, CHIP_GROUPS, chipMatch, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, tilt, wait, register, start, current };
 })();

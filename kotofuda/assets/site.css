@@ -398,11 +398,6 @@ button.trashbtn { font:inherit; cursor:pointer; }
 .ranking td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
 .ranking td:nth-child(3), .ranking td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 /* ランクの欄にいつも出す、自分の順位（上）とトップ10（下） */
-.rankme { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 6px; margin:10px 0; padding:12px 14px; border-radius:12px; background:var(--paper); border:1px solid var(--line); font-size:14px; }
-.rankme .label { font-size:12px; color:var(--muted); margin-right:4px; }
-.rankme .big { font-size:24px; line-height:1.1; }
-.rankme .sep { margin-left:10px; color:var(--muted); }
-.rankme:empty { display:none; }
 .rankboard { margin-top:16px; }
 .rankboard h2 { font-size:14px; margin:0 0 4px; }
 .ranking td:first-child { width:3.5em; white-space:nowrap; }
@@ -840,4 +835,109 @@ button.chipclear { grid-column:1 / -1; justify-self:end; min-height:28px; paddin
 .tcgtcard.compact { margin-top:16px; padding:10px 12px; }
 .tcgtcard.compact .tcgticon { width:38px; height:38px; border-radius:9px; }
 .tcgtfeats { list-style:none; margin:6px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:4px; }
-.tcgtfeats li { font-size:11px; font-weight:700; color:#2c4f9e; background:#e6ecfa; border-radius:999px; padding:2px 8px; }
+.tcgtfeats li { display:flex; }
+.tcgtfeats a { font-size:11px; font-weight:700; color:#2c4f9e; background:#e6ecfa; border-radius:999px; padding:3px 9px; text-decoration:none; transition:background .15s, color .15s; }
+.tcgtfeats a::after { content:'›'; margin-left:4px; opacity:.55; }
+.tcgtfeats a:hover { background:#d5e0f7; color:#1f3d82; }
+
+/* ヘッダーの TCG-T への入口（アイコン＋名前、小さく） */
+header nav a.tcgt-link { gap:5px; color:var(--sub); font-weight:700; font-size:13px; }
+header nav a.tcgt-link img { width:20px; height:20px; border-radius:5px; box-shadow:0 0 0 1px rgba(0,0,0,.08); }
+header nav a.tcgt-link:hover { color:var(--link); }
+@media (max-width: 480px) { header nav { gap:12px; } header nav a.tcgt-link > span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); } header nav a.tcgt-link img { width:24px; height:24px; } }
+
+dialog.modal:focus { outline:none; }
+
+/* ── ランクマッチ: 順位の列・自分の順位・戦績の窓
+   飾りは足さない。数字と文字の大きさ・細い線・朱ひとつで見せる（金銀銅は順位の数字の色だけ） ── */
+:root { --gold:#b8871f; --silver:#7d8793; --bronze:#a2633a; --win:#2f7a4f; --loss:#b3442e; --draw:#a39a88; --hair:rgba(80,60,30,.12); }
+.num { font-variant-numeric:tabular-nums; }
+
+.rankme { margin:12px 0; font-size:14px; }
+.rankme:empty { display:none; }
+.rankme:not(.has) { padding:12px 0; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); color:var(--sub); }
+.rmline { display:grid; grid-template-columns:1fr auto auto; align-items:end; gap:0 22px; padding:12px 2px 14px; border-top:1px solid var(--text); border-bottom:1px solid var(--hair); }
+.rmhero { display:grid; grid-template-columns:auto 1fr; align-items:baseline; column-gap:3px; line-height:1; }
+.rmhero b { font-size:44px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.rmhero span { font-size:15px; font-weight:700; }
+.rmhero small { grid-column:1 / -1; margin-top:6px; font-size:11px; color:var(--sub); letter-spacing:.02em; }
+.rmstat { display:flex; flex-direction:column; align-items:flex-end; line-height:1; }
+.rmstat span { font-size:10px; letter-spacing:.16em; color:var(--sub); margin-bottom:6px; }
+.rmstat b { font-size:22px; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+
+.rankboard h2 { font-size:11px; letter-spacing:.18em; color:var(--sub); font-weight:700; margin:0 0 2px; }
+.rlist { list-style:none; margin:0; padding:0; border-top:1px solid var(--text); }
+.rrow { display:grid; grid-template-columns:2.2em 1fr auto 3.6em; align-items:center; gap:10px; min-height:44px; padding:0 4px; border-bottom:1px solid var(--hair); }
+.rno { font-size:14px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums; text-align:right; }
+.m1 .rno, .m2 .rno, .m3 .rno { font-size:18px; font-weight:800; }
+.m1 .rno { color:var(--gold); } .m2 .rno { color:var(--silver); } .m3 .rno { color:var(--bronze); }
+.rname { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.rname small { margin-left:8px; font-size:11px; font-weight:700; color:var(--accent); letter-spacing:.06em; }
+.rgames { font-size:11px; color:var(--sub); font-variant-numeric:tabular-nums; }
+.rrate { font-size:16px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+.rrow.mine { background:rgba(194,58,28,.06); }
+.rrow.mine .rno, .rrow.mine .rrate { color:var(--accent-deep); }
+.rgap { height:10px; border-bottom:1px dashed var(--hair); }
+.rempty { padding:16px 0; text-align:center; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); }
+.rsub { margin:0 0 10px; }
+.rscroll { max-height:60vh; overflow:auto; }
+
+/* 戦績の窓 */
+.statcard { padding:4px 4px 0; }
+.statcard + .tcgtcard { margin-top:14px; }
+.statcard .dshead { margin-bottom:14px; font-size:11px; letter-spacing:.18em; }
+.stgames { letter-spacing:0; font-weight:600; color:var(--sub); font-size:12px; }
+.sthead { display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:center; padding-bottom:16px; border-bottom:1px solid var(--hair); }
+.string { width:96px; aspect-ratio:1; border-radius:50%; display:grid; place-items:center;
+  background:conic-gradient(var(--win) 0 var(--w), var(--draw) var(--w) var(--d), var(--loss) var(--d) 360deg); }
+.string.none { background:var(--hair); }
+.stringin { width:88%; aspect-ratio:1; border-radius:50%; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; }
+.stringin b { font-size:28px; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.stringin b small { font-size:13px; font-weight:700; margin-left:1px; }
+.stringin span { font-size:10px; letter-spacing:.16em; color:var(--sub); margin-top:5px; }
+.stmain { min-width:0; }
+.stlabel { font-size:10px; letter-spacing:.18em; color:var(--sub); font-weight:700; }
+.strate { display:flex; align-items:baseline; gap:10px; line-height:1; margin:4px 0 10px; }
+.strate b { font-size:44px; font-weight:800; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.stdelta { font-size:14px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums; }
+.stdelta.up { color:var(--win); } .stdelta.down { color:var(--loss); }
+.stwl { display:flex; gap:12px; font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; }
+.stwl .w { color:var(--win); } .stwl .l { color:var(--loss); } .stwl .d { color:var(--sub); }
+.stmeta { display:flex; flex-wrap:wrap; gap:0 12px; margin-top:6px; font-size:12px; color:var(--sub); }
+.stmeta:empty { display:none; }
+.stmeta span + span::before { content:'·'; margin-right:12px; color:var(--hair); }
+.stmeta .hot { color:var(--accent-deep); font-weight:700; }
+.stsec { margin-top:16px; }
+.stsec h4 { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 6px; font-size:10px; letter-spacing:.18em; color:var(--sub); }
+.stsec h4 small { letter-spacing:.02em; font-weight:500; }
+.sttrend svg { display:block; width:100%; height:auto; overflow:visible; }
+.sttrend .grid { stroke:var(--hair); }
+.sttrend .lab { font-size:10px; fill:var(--sub); font-variant-numeric:tabular-nums; }
+.sttrend .ln { fill:none; stroke:var(--text); stroke-width:1.6; stroke-linejoin:round; stroke-linecap:round; }
+.sttrend circle { stroke:var(--bg); stroke-width:1.5; }
+.sttrend circle.win { fill:var(--win); } .sttrend circle.loss { fill:var(--loss); } .sttrend circle.draw { fill:var(--draw); }
+.sttrend circle.last { stroke-width:2; }
+.stempty { margin:16px 0 4px; text-align:center; }
+.recentlog { list-style:none; margin:0; padding:0; max-height:34vh; overflow:auto; font-size:14px; border-top:1px solid var(--hair); }
+.recentlog li { display:grid; grid-template-columns:1.6em 1fr auto 3.2em; align-items:center; gap:10px; min-height:40px; padding:0 2px; border-bottom:1px solid var(--hair); }
+.recentlog .res { font-size:13px; font-weight:800; text-align:center; }
+.recentlog .win .res { color:var(--win); } .recentlog .loss .res { color:var(--loss); } .recentlog .draw .res { color:var(--draw); }
+.recentlog .foe { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.recentlog .rate, .recentlog .diff { font-variant-numeric:tabular-nums; text-align:right; }
+.recentlog .rate { color:var(--sub); font-size:12px; }
+.recentlog .diff { font-size:13px; font-weight:700; color:var(--sub); }
+.recentlog .diff.up { color:var(--win); } .recentlog .diff.down { color:var(--loss); }
+@media (max-width:420px) {
+  .string { width:84px; } .stringin b { font-size:24px; } .strate b { font-size:38px; } .sthead { gap:14px; }
+  .rmhero b { font-size:38px; } .rmline { gap:0 16px; }
+}
+.getapp { margin-top:12px; color:var(--sub); }
+/* デッキ一覧: 名前の横の小さな印（20枚そろって対戦に使える）と、枚数 */
+.deckname { display:flex; align-items:center; gap:6px; min-width:0; }
+.deckname b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deckok { flex:none; width:15px; height:15px; fill:none; stroke:#2f7a4f; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.deckok circle { stroke-opacity:.45; }
+.deckrow small.deckcount { font-variant-numeric:tabular-nums; letter-spacing:.02em; }
+.deckcount b { color:var(--text); font-weight:700; }
+.deckcount.warn b { color:var(--warn); }
+.deckcount span { margin-left:10px; }

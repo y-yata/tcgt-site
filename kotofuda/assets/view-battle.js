@@ -206,28 +206,97 @@
   const ratedText = () => { const r = game.online && game.online.rated; return r && r.after !== undefined ? `レート ${r.before} → ${r.after}（${r.after >= r.before ? '+' : ''}${r.after - r.before}）` : ''; };
   // 対戦の準備の欄のいちばん下に、アプリをそっと出す
   $('battle-promo').append(window.UI.tcgtCard('ここで組んだデッキをアプリで一人回ししたり、紙のカードゲームの対戦を記録して、勝率や相性表で振り返ったりできます。', { compact: true }));
-  /** 戦績の窓 */
+  /* ── ランクマッチの見せ方（順位の列・自分の順位・戦績の窓） ── */
+  const css = (node, vars) => { for (const [k, v] of Object.entries(vars)) node.style.setProperty(k, v); return node; };
+  /** 順位の1行: 順位・名前・対戦数・レート。1〜3位は数字の色だけで分ける */
+  function rankLine(r) {
+    return el('li', { className: 'rrow' + (r.me ? ' mine' : '') + (r.rank <= 3 ? ` m${r.rank}` : '') },
+      el('span', { className: 'rno', textContent: String(r.rank) }),
+      el('span', { className: 'rname' }, r.name, r.me ? el('small', { textContent: 'あなた' }) : null),
+      el('span', { className: 'rgames', textContent: `${r.games}戦` }),
+      el('span', { className: 'rrate', textContent: String(r.rating) }));
+  }
+  /** 順位の列。自分が列の外にいたら、区切りのあとに自分の行を足す */
+  function rankList(top, me) {
+    const rows = top.map(r => rankLine(r));
+    if (me && !top.some(r => r.me)) rows.push(el('li', { className: 'rgap', ariaHidden: 'true' }), rankLine({ ...me, name: '自分', me: true }));
+    return el('ol', { className: 'rlist' }, ...rows);
+  }
+  /** 自分の順位の箱: 順位（上位何％）・レート・対戦数 */
+  function rankCard(me, total) {
+    const pct = Math.max(1, Math.ceil(me.rank / Math.max(1, total) * 100));
+    const stat = (label, v) => el('div', { className: 'rmstat' }, el('span', { textContent: label }), el('b', { textContent: v }));
+    return [el('div', { className: 'rmline' },
+      el('div', { className: 'rmhero' }, el('b', { textContent: String(me.rank) }), el('span', { textContent: '位' }),
+        el('small', { textContent: `${total}人中 · 上位${pct}%` })),
+      stat('レート', String(me.rating)), stat('対戦', String(me.games)))];
+  }
+  /** 戦績の窓: 勝率の輪・レート・順位・レートの動き（最近10戦）・最近の対戦 */
   async function showStats() {
     onlineMsg('戦績を読み込んでいます…'); onlineBusy(true);
-    const p = await window.Online.profile();
+    const [p, rk] = await Promise.all([window.Online.profile(), window.Online.ranking()]);
     onlineBusy(false); onlineMsg(p.ok ? '' : p.message);
     if (!p.ok) return;
-    const MARK = { win: '勝ち', loss: '負け', draw: '引き分け' };
-    const rows = p.recent.map(r => el('li', { textContent: `${MARK[r.result]}　${r.foe_name}　${r.before} → ${r.after}` }));
-    modal(el('h3', { textContent: 'ランクマッチの戦績' }),
-      el('p', { className: 'statline' }, 'レート ', el('b', { textContent: String(p.rating) })),
-      el('p', { textContent: `${p.rated_games}戦　${p.wins}勝 ${p.losses}敗${p.draws ? ` ${p.draws}分` : ''}` }),
-      rows.length ? el('ol', { className: 'logfull' }, ...rows) : el('p', { className: 'small', textContent: 'まだランクマッチで遊んでいません。' }),
-      window.UI.tcgtCard('ショップ大会や友達との対戦も記録するなら。デッキごと・相手ごとの勝率や、先攻・後攻の差が一目で分かります。', { compact: true }));
+    const games = p.wins + p.losses + p.draws;
+    const rate = games ? Math.round(p.wins / games * 100) : 0;
+    const deg = n => `${(games ? n / games * 360 : 0).toFixed(1)}deg`;
+    const ring = css(el('div', { className: 'string' + (games ? '' : ' none') },
+      el('div', { className: 'stringin' }, el('b', {}, games ? `${rate}` : '—', games ? el('small', { textContent: '%' }) : null), el('span', { textContent: '勝率' }))),
+      { '--w': deg(p.wins), '--d': deg(p.wins + p.draws) });
+    const recent = p.recent || [];
+    const delta = recent.reduce((n, r) => n + (r.after - r.before), 0);
+    let streak = 0; for (const r of recent) { if (r.result !== recent[0].result || r.result === 'draw') break; streak++; }
+    const me = rk && rk.ok && rk.me;
+    const head = el('div', { className: 'sthead' }, ring,
+      el('div', { className: 'stmain' },
+        el('span', { className: 'stlabel', textContent: 'レート' }),
+        el('div', { className: 'strate' }, el('b', { textContent: String(p.rating) }),
+          recent.length ? el('span', { className: 'stdelta' + (delta > 0 ? ' up' : delta < 0 ? ' down' : ''), textContent: `${delta > 0 ? '+' : delta < 0 ? '−' : '±'}${Math.abs(delta)}`, title: `最近${recent.length}戦の増減` }) : null),
+        el('div', { className: 'stwl' },
+          el('span', { className: 'w', textContent: `${p.wins}勝` }), el('span', { className: 'l', textContent: `${p.losses}敗` }),
+          p.draws ? el('span', { className: 'd', textContent: `${p.draws}分` }) : null),
+        el('div', { className: 'stmeta' },
+          me ? el('span', { textContent: `${me.rank}位 / ${rk.total}人` }) : null,
+          streak >= 2 ? el('span', { className: recent[0].result === 'win' ? 'hot' : '', textContent: `${streak}${recent[0].result === 'win' ? '連勝中' : '連敗中'}` }) : null)));
+    const MARK = { win: '勝', loss: '負', draw: '分' };
+    const rows = recent.map(r => {
+      const d = r.after - r.before;
+      return el('li', { className: r.result },
+        el('span', { className: 'res', textContent: MARK[r.result] || '' }),
+        el('span', { className: 'foe', textContent: r.foe_name }),
+        el('span', { className: 'rate', textContent: String(r.after) }),
+        el('span', { className: 'diff' + (d > 0 ? ' up' : d < 0 ? ' down' : ''), textContent: d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0' }));
+    });
+    modal(el('div', { className: 'statcard' },
+        el('div', { className: 'dshead' }, el('span', { textContent: 'ランクマッチの戦績' }), el('span', { className: 'stgames', textContent: `${games}戦` })),
+        head,
+        recent.length >= 2 ? trendChart(recent) : null,
+        rows.length ? el('div', { className: 'stsec' }, el('h4', { textContent: '最近の対戦' }), el('ul', { className: 'recentlog' }, ...rows))
+          : el('p', { className: 'small stempty', textContent: 'まだランクマッチで遊んでいません。1戦すると、ここに勝率とレートの動きが出ます。' })));
   }
+  /** レートの動き（古い → 新しい）。点の色は勝ち負け */
+  function trendChart(recent) {
+    const seq = recent.slice().reverse();
+    const pts = [seq[0].before, ...seq.map(r => r.after)];
+    const W = 320, H = 92, PL = 38, PX = 8, PT = 10, PB = 10;
+    let lo = Math.min(...pts), hi = Math.max(...pts);
+    if (hi - lo < 20) { const m = (hi + lo) / 2; lo = m - 10; hi = m + 10; }
+    const x = i => PL + i * (W - PL - PX) / (pts.length - 1);
+    const y = v => PT + (hi - v) * (H - PT - PB) / (hi - lo);
+    const line = pts.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    const dots = seq.map((r, i) => `<circle class="${r.result}${i === seq.length - 1 ? ' last' : ''}" cx="${x(i + 1).toFixed(1)}" cy="${y(r.after).toFixed(1)}" r="${i === seq.length - 1 ? 4 : 2.4}"/>`).join('');
+    const box = el('div', { className: 'stsec sttrend' }, el('h4', {}, `レートの動き`, el('small', { textContent: `最近${seq.length}戦` })));
+    box.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="レート ${pts[0]} から ${pts[pts.length - 1]}">
+      <line class="grid" x1="${PL}" x2="${W - PX}" y1="${PT}" y2="${PT}"/><line class="grid" x1="${PL}" x2="${W - PX}" y1="${H - PB}" y2="${H - PB}"/>
+      <text class="lab" x="0" y="${PT + 3.5}">${Math.round(hi)}</text><text class="lab" x="0" y="${H - PB + 3.5}">${Math.round(lo)}</text>
+      <polyline class="ln" points="${line}"/>${dots}</svg>`);
+    return box;
+  }
+  let board = { at: 0, busy: false };
   /**
    * ランクの欄に、いつも出しておくもの: 自分の順位とレート（上）と、トップ10（下）。
    * 欄を開くたびに読み直す（ただし 30 秒以内なら前の結果を使う。対戦のあと・ログインのあとは force で読み直す）
    */
-  let board = { at: 0, busy: false };
-  const rankRow = (r, mine) => el('tr', { className: mine ? 'mine' : '' },
-    el('td', { textContent: `${r.rank}位` }), el('td', { textContent: r.name }),
-    el('td', { textContent: String(r.rating) }), el('td', { textContent: `${r.games}戦` }));
   async function loadBoard(force = false) {
     if (board.busy || (!force && Date.now() - board.at < 30000)) return;
     board.busy = true;
@@ -235,14 +304,10 @@
     board = { at: p.ok ? Date.now() : 0, busy: false };
     if (!p.ok) { $('rank-top').replaceChildren(el('p', { className: 'small', textContent: 'ランキングを読み込めませんでした。' })); return; }
     const top = p.top.slice(0, 10);
-    $('rank-top').replaceChildren(top.length
-      ? el('table', { className: 'ranking' }, el('tbody', {}, ...top.map(r => rankRow(r, r.me))))
-      : el('p', { className: 'small', textContent: 'まだ、だれも載っていません。最初の1人になれます。' }));
-    $('rank-me').replaceChildren(...(p.me
-      ? [el('span', { className: 'label', textContent: 'あなた' }),
-        el('b', { className: 'big', textContent: `${p.me.rank}位` }), el('span', { textContent: ` / ${p.total}人` }),
-        el('span', { className: 'sep', textContent: 'レート ' }), el('b', { textContent: String(p.me.rating) }),
-        el('span', { className: 'sep', textContent: `${p.me.games}戦` })]
+    $('rank-top').replaceChildren(top.length ? rankList(top, p.me)
+      : el('p', { className: 'small rempty', textContent: 'まだ、だれも載っていません。最初の1人になれます。' }));
+    $('rank-me').classList.toggle('has', !!p.me);
+    $('rank-me').replaceChildren(...(p.me ? rankCard(p.me, p.total)
       : [el('span', { textContent: signedIn ? 'ランクマッチで1戦すると、順位がつきます（レートは 1500 から）。' : 'ログインして1戦すると、ここにあなたの順位とレートが出ます。' })]));
   }
   /** ランキングの窓: 上位 50 人と、自分の順位 */
@@ -251,13 +316,10 @@
     const p = await window.Online.ranking();
     onlineBusy(false); onlineMsg(p.ok ? '' : p.message);
     if (!p.ok) return;
-    const row = rankRow;
-    const rows = p.top.map(r => row(r, r.me));
-    const outside = p.me && !p.top.some(r => r.me);
-    modal(el('h3', { textContent: 'ランクマッチのランキング' }),
-      el('p', { className: 'small', textContent: p.me ? `あなたは ${p.total}人中 ${p.me.rank}位（レート ${p.me.rating}）` : `ランクマッチで1戦すると、ここに載ります（いま ${p.total}人）。` }),
-      rows.length ? el('table', { className: 'ranking' }, el('tbody', {}, ...rows, ...(outside ? [row({ ...p.me, name: 'あなた' }, true)] : [])))
-        : el('p', { className: 'small', textContent: 'まだ、だれも載っていません。' }));
+    modal(el('div', { className: 'statcard' },
+      el('div', { className: 'dshead' }, el('span', { textContent: 'ランキング' }), el('span', { className: 'stgames', textContent: `${p.total}人` })),
+      p.me ? el('p', { className: 'small rsub', textContent: `あなたは ${p.me.rank}位（レート ${p.me.rating}）` }) : el('p', { className: 'small rsub', textContent: 'ランクマッチで1戦すると、ここに載ります。' }),
+      p.top.length ? el('div', { className: 'rscroll' }, rankList(p.top, p.me)) : el('p', { className: 'small rempty', textContent: 'まだ、だれも載っていません。' })));
   }
   /** 相手の通報。理由を選んで送る（1つの対戦につき1回） */
   function reportFoe() {
@@ -821,6 +883,8 @@
     leave() { clearTimeout(timer); window.Scenes.clear(); document.body.classList.remove('in-battle'); stopCount(); stopCount = () => {}; },
     /* 「じぶん」の画面から使う */
     stats: showStats,
+    /** 自分の順位の箱（「じぶん」の画面でも同じ見た目に） */
+    rankCard,
     /** ログイン・ログアウト・記録を消したあとに、ランクの欄を読み直す */
     refreshAccount: () => { board.at = 0; return showAccount(true); },
     /** 対戦の画面のランクの欄を開く（login なら、ログインのボタンも出す） */

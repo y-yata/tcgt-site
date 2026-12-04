@@ -14,7 +14,7 @@
   <a class="maker" href="https://aiyabane.com/">AIyabane のゲーム</a>
   <a class="brand" href="#create">ことふだカードゲーム</a>
   <a class="mission-chip" href="#mission">金箔 <b id="head-gold">0</b><span>ミッション</span><i id="head-dot" hidden></i></a>
-  <nav><a href="howto/">遊び方</a><a href="notes/">注意書き</a></nav>
+  <nav><a href="howto/">遊び方</a><a href="notes/">注意書き</a><a class="tcgt-link" href="https://aiyabane.com/tcg-t/" target="_blank" rel="noopener" title="カードゲームの一人回し・対戦の記録アプリ TCG-T"><img src="assets/tcgt-icon.webp" width="20" height="20" alt=""><span>TCG-T</span></a></nav>
   <a class="me-chip" href="#me" id="me-chip" aria-label="じぶん（記録・控え・設定・アカウント）"><span class="face" id="me-chip-face" aria-hidden="true">？</span><span>じぶん</span><i class="warndot" id="me-chip-dot" hidden></i></a>
 </header>
 <nav class="tabs" aria-label="メニュー">
@@ -106,7 +106,7 @@
       <p id="export-status" class="small" role="status"></p>
       <div id="export-done" class="box" hidden>
         <a id="export-link" class="button primary wide">ZIP を保存する</a>
-        <p class="small">アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
+        <p class="small">TCG-T アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
       </div>
     </details>
     <div id="cards-tools" class="filters2">
@@ -213,7 +213,7 @@
         <summary>控えから戻す・別の端末から移す</summary>
         <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
         <div class="actions"><button type="button" id="code-load">コードを読み込む</button><label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label></div>
-        <p class="small">ファイルは、保存したコードか、TCG-T で書き出した ZIP が使えます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
+        <p class="small">ファイルは、保存したコードか、TCG-T で書き出した ZIP が使えます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、TCG-T アプリで書き換えた内容は反映されません。</p>
       </details>
       <p id="transfer-status" class="small warn" role="status"></p>
       <div id="me-promo"></div>
@@ -314,7 +314,7 @@
       <p class="waitline" id="online-wait-count" data-waiting="search" hidden></p>
       <p class="small" id="online-wait-note"></p>
       <div id="online-cpu-offer" class="box" hidden>
-        <p>相手がなかなか見つかりません。CPU と対戦しますか？（レートは変わりません）</p>
+        <p>近い強さの相手が、まだ見つかりません。待つあいだ、CPU と対戦しますか？（レートは変わりません）</p>
         <button type="button" id="online-cpu" class="wide primary">CPU と対戦する</button>
       </div>
       <button type="button" id="online-cancel" class="wide">やめる</button>
@@ -344,7 +344,6 @@
 </main>
 <aside class="adslot" id="ad-slot" aria-label="広告" hidden></aside>
 <footer>
-  <p>カードの絵は画像生成 AI で作った素材の組み合わせです。</p>
   <p class="footlinks"><a href="howto/">遊び方</a><a href="notes/">注意書き</a><a href="https://aiyabane.com/">AIyabane</a></p>
 </footer>
 <script src="assets/config.js"></script>
