@@ -129,28 +129,19 @@
       <p id="deck-empty" class="box">まだデッキがありません。</p>
       <ul id="deck-list"></ul>
       <button type="button" id="deck-new" class="primary wide">新しいデッキを作る</button>
+      <div id="deck-promo" hidden></div>
     </div>
     <div id="deck-edit" hidden>
       <div class="deckbar">
         <a href="#deck" class="deckbar-back" aria-label="デッキの一覧へ">‹</a>
         <b id="deck-count" class="deckbar-count"></b>
         <button type="button" id="deck-done">完了</button>
-        <button type="button" id="deck-battle" class="primary">このデッキで対戦</button>
+        <button type="button" id="deck-export" title="アプリ「TCG-T」で一人回しできる ZIP にします">TCG-T へ</button>
+        <button type="button" id="deck-battle" class="primary"><span class="wide-only">このデッキで</span>対戦</button>
       </div>
       <input id="deck-name" maxlength="30" aria-label="デッキの名前">
       <p id="deck-state" class="small" role="status"></p>
       <div id="deck-stats" class="deckstats" aria-label="デッキの内わけ"></div>
-      <details class="box" id="deck-export">
-        <summary>TCG-T に書き出す（デッキの ZIP）</summary>
-        <p class="small">このデッキの20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。</p>
-        <button type="button" id="make" class="wide">デッキの ZIP を作る</button>
-        <p id="zipstatus" class="small" role="status"></p>
-        <div id="zipdone" class="box" hidden>
-          <a id="ziplink" class="button primary wide">ZIP を保存する</a>
-          <p>アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。<a href="howto/#app">くわしい手順</a></p>
-          <p class="small">保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。</p>
-        </div>
-      </details>
       <div class="deckhead"><b>入っているカード</b><span><button type="button" id="deck-auto">おまかせで埋める</button> <button type="button" id="deck-clear">全部外す</button></span></div>
       <ol id="deck-cards" class="grid5"></ol>
       <h2>持っているカードから入れる</h2>
@@ -225,7 +216,7 @@
         <p class="small">ファイルは、保存したコードか、TCG-T で書き出した ZIP が使えます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
       </details>
       <p id="transfer-status" class="small warn" role="status"></p>
-      <p class="small mefoot">TCG-T（アプリ）で使う ZIP は、<a href="#cards">カード</a>の画面と<a href="#deck">デッキ</a>の画面から書き出せます。</p>
+      <div id="me-promo"></div>
     </section>
 
     <section class="mesec mecard" aria-labelledby="me-set-title">
@@ -314,6 +305,7 @@
         <p class="small">ログアウトと、レート・戦績を消すのは <a href="#me">「じぶん」</a>から。</p>
       </div>
       <p id="online-msg" class="small" role="status"></p>
+      <div id="battle-promo"></div>
     </div>
     <div id="online-wait" hidden>
       <h1 id="online-wait-title">相手を待っています</h1>

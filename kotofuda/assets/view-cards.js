@@ -54,6 +54,7 @@
     if ($('app-export').open) exportState();
   }
 
+  $('export-done').after(window.UI.tcgtCard('カードを登録しておけば、デッキを組んで一人回しできます。', { compact: true }));
   for (const id of ['f-text', 'f-sort']) $(id).oninput = () => { shown = PAGE; render(); };
   $('cards-more').onclick = () => { shown += PAGE; render(); };
 

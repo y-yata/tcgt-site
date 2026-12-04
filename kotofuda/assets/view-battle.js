@@ -204,6 +204,8 @@
     render();
   }
   const ratedText = () => { const r = game.online && game.online.rated; return r && r.after !== undefined ? `レート ${r.before} → ${r.after}（${r.after >= r.before ? '+' : ''}${r.after - r.before}）` : ''; };
+  // 対戦の準備の欄のいちばん下に、アプリをそっと出す
+  $('battle-promo').append(window.UI.tcgtCard('ここで組んだデッキをアプリで一人回ししたり、紙のカードゲームの対戦を記録して、勝率や相性表で振り返ったりできます。', { compact: true }));
   /** 戦績の窓 */
   async function showStats() {
     onlineMsg('戦績を読み込んでいます…'); onlineBusy(true);
@@ -215,7 +217,8 @@
     modal(el('h3', { textContent: 'ランクマッチの戦績' }),
       el('p', { className: 'statline' }, 'レート ', el('b', { textContent: String(p.rating) })),
       el('p', { textContent: `${p.rated_games}戦　${p.wins}勝 ${p.losses}敗${p.draws ? ` ${p.draws}分` : ''}` }),
-      rows.length ? el('ol', { className: 'logfull' }, ...rows) : el('p', { className: 'small', textContent: 'まだランクマッチで遊んでいません。' }));
+      rows.length ? el('ol', { className: 'logfull' }, ...rows) : el('p', { className: 'small', textContent: 'まだランクマッチで遊んでいません。' }),
+      window.UI.tcgtCard('ショップ大会や友達との対戦も記録するなら。デッキごと・相手ごとの勝率や、先攻・後攻の差が一目で分かります。', { compact: true }));
   }
   /**
    * ランクの欄に、いつも出しておくもの: 自分の順位とレート（上）と、トップ10（下）。

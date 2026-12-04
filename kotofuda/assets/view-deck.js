@@ -6,15 +6,28 @@
   const PAGE = 40;
   let openId = '';
   let shown = PAGE;
-  let zipUrl = '';
-
-  function clearZip() {
-    if (zipUrl) URL.revokeObjectURL(zipUrl);
-    zipUrl = ''; $('zipdone').hidden = true; $('zipstatus').textContent = '';
-  }
 
   const entries = d => Object.entries(d.list).map(([name, count]) => ({ card: Store.cardOf(name), count }))
     .sort((a, b) => a.card.cost - b.card.cost || RANK[b.card.rarity] - RANK[a.card.rarity]);
+
+  /** 一覧の小さな内わけ: コストごとの小さな柱（UR は金の印）と、キャラ・呪文の数 */
+  function miniStats(d) {
+    const list = entries(d);
+    const at = k => list.filter(e => e.card.cost === k);
+    const sum = (l, f) => l.reduce((a, e) => a + (f(e.card) ? e.count : 0), 0);
+    const cols = [1, 2, 3].map(k => ({ k, chara: sum(at(k), c => !c.isSpell), spell: sum(at(k), c => c.isSpell), ur: at(k).some(e => e.card.rarity === 'UR') }));
+    const top = Math.max(8, ...cols.map(c => c.chara + c.spell));
+    const chara = sum(list, c => !c.isSpell), spell = sum(list, c => c.isSpell);
+    const seg = (n, cls) => { if (!n) return null; const i = el('i', { className: cls }); i.style.height = (n / top) * 100 + '%'; return i; };
+    const box = el('span', { className: 'ministats' },
+      el('span', { className: 'minicurve' }, ...cols.map(c => el('span', { className: 'minicol' },
+        el('span', { className: 'minibar' + (c.ur ? ' ur' : '') }, seg(c.spell, 'ps'), seg(c.chara, 'pc')),
+        el('small', {}, `${c.k}:`, el('b', { textContent: String(c.chara + c.spell) }))))),
+      el('span', { className: 'minikind' }, el('i', { className: 'pc' }), 'キャラ', el('b', { textContent: String(chara) }),
+        el('i', { className: 'ps' }), '呪文', el('b', { textContent: String(spell) })));
+    box.setAttribute('aria-label', cols.map(c => `コスト${c.k} ${c.chara + c.spell}枚`).join('・') + `、キャラ${chara}・呪文${spell}`);
+    return box;
+  }
 
   function renderList() {
     const decks = Store.decks();
@@ -23,11 +36,60 @@
       const cover = entries(d).sort((a, b) => RANK[b.card.rarity] - RANK[a.card.rarity])[0];
       const row = el('a', { className: 'deckrow', href: '#deck/' + d.id });
       if (cover) { const t = thumb(cover.card); t.tabIndex = -1; row.append(t); } else row.append(el('span', { className: 'thumb blank' }));
-      row.append(el('span', {}, el('b', { textContent: d.name }),
-        el('small', { textContent: problems.length ? problems[0] : '遊べます（20枚）', className: problems.length ? 'warn' : '' })));
-      return el('li', {}, row);
+      row.append(el('span', { className: 'deckinfo' }, el('b', { textContent: d.name }),
+        el('small', { textContent: problems.length ? problems[0] : `${Store.deckCount(d)}枚・遊べます`, className: problems.length ? 'warn' : '' }),
+        miniStats(d)));
+      const rename = button('名前を変える', () => renameDialog(d), 'deckact');
+      const out = button('TCG-T へ', () => exportDeck(d), 'deckact');
+      out.disabled = problems.length > 0;
+      out.title = problems.length ? problems[0] : 'アプリ「TCG-T」で一人回しできる ZIP にします';
+      return el('li', { className: 'deckitem' }, row, el('div', { className: 'deckacts' }, rename, out));
     }));
     $('deck-empty').hidden = decks.length > 0;
+    // 組んだデッキがあるときだけ、一覧の下にアプリをそっと出す
+    const promo = $('deck-promo');
+    promo.hidden = !decks.some(d => !Store.deckProblems(d).length);
+    if (!promo.hidden && !promo.firstChild) promo.append(window.UI.tcgtCard('組んだデッキを、スマホで回してみる。「TCG-T へ」で作った ZIP を取り込めば、盤面ごとそろいます。', { compact: true }));
+  }
+
+  /** 名前を変える（一覧から） */
+  function renameDialog(d) {
+    const input = el('input', { value: d.name, maxLength: 30, className: 'wide' });
+    input.setAttribute('aria-label', 'デッキの名前');
+    let close = () => {};
+    const save = () => { const v = input.value.trim(); if (v) Store.renameDeck(d.id, v); close(); renderList(); };
+    input.onkeydown = e => { if (e.key === 'Enter') save(); };
+    close = window.UI.modal(el('h2', { textContent: 'デッキの名前' }), input, button('変える', save, 'primary wide'));
+    input.focus(); input.select();
+  }
+
+  /** TCG-T へ書き出す（デッキの ZIP）。窓の中で作って、保存のボタンを出す */
+  async function exportDeck(d) {
+    if (Store.deckProblems(d).length) return;
+    const status = el('p', { className: 'small', role: 'status', textContent: '作っています…' });
+    const done = el('div', { hidden: true });
+    let url = '';
+    const close = window.UI.modal(el('h2', { textContent: 'TCG-T に書き出す' }),
+      el('p', { className: 'small', textContent: `「${d.name}」の20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。` }), status, done,
+      window.UI.tcgtCard('まだ入れていなければ。盤面ごと取り込んで、引きや回りを一人で試せます。ショップ大会の対戦を記録して、勝率や相性を見ることもできます。'));
+    try {
+      const blob = await window.DeckZip.build(d.name, entries(d), (i, n) => { status.textContent = `作っています… ${i} / ${n}`; });
+      url = URL.createObjectURL(blob);
+      const link = el('a', { className: 'button primary wide', href: url, download: 'kotofuda-deck.zip', textContent: 'ZIP を保存する' });
+      if (window.UI.hosted) link.onclick = e => { e.preventDefault(); window.UI.download(blob, 'kotofuda-deck.zip'); };
+      const how = el('p', {}, 'アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。', el('a', { href: 'howto/#app', textContent: 'くわしい手順' }));
+      done.replaceChildren(link, how, el('p', { className: 'small', textContent: '保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。' }));
+      done.hidden = false;
+      link.focus({ preventScroll: true });   // 窓を開いたときに、紹介のリンクに印が付かないように
+      status.textContent = `できました（${(blob.size / 1024 / 1024).toFixed(1)}MB）`;
+    } catch (e) {
+      console.error(e);
+      status.textContent = 'ZIP を作れませんでした。ページを読み込み直して、もう一度試してください。';
+    }
+    // 窓を閉じたら、作った ZIP の置き場を手放す
+    const dialog = status.closest('dialog');
+    if (dialog) dialog.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); }, { once: true });
+    return close;
   }
 
   const openCard = card => window.UI.cardDetail(card, { onChange: () => render() });
@@ -42,7 +104,7 @@
     const before = pick();
     const top = before ? before.getBoundingClientRect().top : null;
     if (where === 'pool-cards' && delta > 0) stay.add(card.name);
-    Store.setCount(d.id, card.name, count + delta); clearZip(); renderEdit();
+    Store.setCount(d.id, card.name, count + delta); renderEdit();
     const after = pick();
     if (!after) return;
     if (top !== null) window.scrollBy(0, after.getBoundingClientRect().top - top);
@@ -82,7 +144,8 @@
     $('pool-more').hidden = pool.length <= shown;
     $('pool-empty').hidden = pool.length > 0;
 
-    $('make').disabled = problems.length > 0;
+    $('deck-export').disabled = problems.length > 0;
+    $('deck-export').title = problems.length ? problems[0] : 'アプリ「TCG-T」で一人回しできる ZIP にします';
     $('deck-battle').hidden = !window.Battle;
     $('deck-battle').disabled = problems.length > 0;
     $('deck-battle').title = problems.length ? problems[0] : '';
@@ -162,12 +225,12 @@
   }
 
   $('deck-new').onclick = () => { const d = Store.createDeck(); if (d) location.hash = 'deck/' + d.id; };
-  $('deck-name').onchange = e => { Store.renameDeck(openId, e.target.value); clearZip(); renderEdit(); };
-  $('deck-auto').onclick = () => { Store.autoFill(openId); clearZip(); renderEdit(); };
+  $('deck-name').onchange = e => { Store.renameDeck(openId, e.target.value); renderEdit(); };
+  $('deck-auto').onclick = () => { Store.autoFill(openId); renderEdit(); };
   $('deck-clear').onclick = () => {
     const d = Store.deck(openId);
     if (d) Object.keys(d.list).forEach(name => Store.setCount(openId, name, 0));
-    clearZip(); renderEdit();
+    renderEdit();
   };
   let sure = false;
   $('deck-delete').onclick = () => {
@@ -190,28 +253,12 @@
     location.hash = 'deck';
   };
 
-  $('make').onclick = async () => {
-    const d = Store.deck(openId);
-    if (!d || Store.deckProblems(d).length) return;
-    clearZip();
-    $('make').disabled = true;
-    try {
-      const blob = await window.DeckZip.build(d.name, entries(d), (i, n) => { $('zipstatus').textContent = `作っています… ${i} / ${n}`; });
-      zipUrl = URL.createObjectURL(blob);
-      $('ziplink').href = zipUrl; $('ziplink').download = 'kotofuda-deck.zip';
-      $('ziplink').onclick = window.UI.hosted ? e => { e.preventDefault(); window.UI.download(blob, 'kotofuda-deck.zip'); } : null;
-      $('zipdone').hidden = false;
-      $('zipstatus').textContent = `できました（${(blob.size / 1024 / 1024).toFixed(1)}MB）`;
-    } catch (e) {
-      console.error(e);
-      $('zipstatus').textContent = 'ZIP を作れませんでした。ページを読み込み直して、もう一度試してください。';
-    }
-    $('make').disabled = false;
-  };
+  $('deck-export').onclick = () => { const d = Store.deck(openId); if (d) exportDeck(d); };
+
 
   register('deck', {
     show(id) {
-      if (id !== openId) { clearZip(); $('pool-text').value = ''; chips.clear(); shown = PAGE; }
+      if (id !== openId) { $('pool-text').value = ''; chips.clear(); shown = PAGE; }
       stay.clear();
       openId = id && Store.deck(id) ? id : '';
       sure = false; $('deck-delete').textContent = 'このデッキを削除';

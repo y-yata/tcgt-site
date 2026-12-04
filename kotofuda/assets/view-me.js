@@ -231,6 +231,9 @@
     if (r.ok) { if (window.Sync) await window.Sync.stop(); window.BattleView.refreshAccount(); loadRank(); }
   };
 
+  /* ── アプリの紹介（いちばん下） ── */
+  $('me-promo').append(window.UI.tcgtCard('カードとデッキは、「カード」「デッキ」の画面から ZIP にしてアプリへ。紙のカードゲームの対戦も記録して、勝率や相性をまとめて見られます。', { compact: true }));
+
   /* ── 設定 ── */
   $('me-auto').onchange = () => window.Scenes.setAuto($('me-auto').checked);
   $('me-skip').onchange = () => window.Opening.setSkipped($('me-skip').checked);
