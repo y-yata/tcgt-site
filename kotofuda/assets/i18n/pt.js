@@ -252,7 +252,7 @@ I18N.add('pt', {"「{x}」が出る言葉を見つけよう":"Encontre uma palav
 "くわしく":"Saiba mais",
 "{name} {r} コスト{n}":"{name} {r} Custo {n}",
 "閉じる":"Fechar",
-"「{name}」のカードは {r} でした":"Minha carta \"{name}\" é {r}!",
+"「{name}」は {r} のカードになりました。あなたの名前は、何のカード？":"\"{name}\" virou uma carta {r}! Que carta seu nome seria?",
 "X に投稿する":"Postar no X",
 "画像つきで共有":"Compartilhar com imagem",
 "共有できませんでした。「画像を保存」を使ってください。":"Não foi possível compartilhar. Use \"Salvar imagem\".",

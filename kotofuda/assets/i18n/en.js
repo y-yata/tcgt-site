@@ -252,7 +252,7 @@ I18N.add('en', {"「{x}」が出る言葉を見つけよう":"Find a word that m
 "くわしく":"Learn more",
 "{name} {r} コスト{n}":"{name} {r} Cost {n}",
 "閉じる":"Close",
-"「{name}」のカードは {r} でした":"My \"{name}\" card is {r}!",
+"「{name}」は {r} のカードになりました。あなたの名前は、何のカード？":"\"{name}\" turned into a card ({r})! What card would your name be?",
 "X に投稿する":"Post on X",
 "画像つきで共有":"Share with image",
 "共有できませんでした。「画像を保存」を使ってください。":"Couldn't share. Please use \"Save image\".",

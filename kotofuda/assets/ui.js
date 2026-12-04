@@ -188,13 +188,14 @@
 
   /** 画像の保存・共有・X への投稿のボタン */
   function shareButtons(card, status) {
-    const text = _t('「{name}」のカードは {r} でした', { name: card.name, r: card.rarity });
+    const text = _t('「{name}」は {r} のカードになりました。あなたの名前は、何のカード？', { name: card.name, r: card.rarity });
+    const tag = I18N.lang === 'ja' ? window.SITE.hashtag : window.SITE.hashtagIntl;   // 日本語は #ことふだ、ほかは #Kotofuda
     const post = el('a', { className: 'button', target: '_blank', rel: 'noopener', textContent: _t('X に投稿する'),
-      href: 'https://x.com/intent/post?text=' + encodeURIComponent(`${text}\n#${window.SITE.hashtag}`) + '&url=' + encodeURIComponent(shareUrl(card)) });
+      href: 'https://x.com/intent/post?text=' + encodeURIComponent(`${text}\n#${tag}`) + '&url=' + encodeURIComponent(shareUrl(card)) });
     const share = canShareFiles && button(_t('画像つきで共有'), async () => {
       try {
         const file = new File([await pngBlob(card)], fileName(card), { type: 'image/png' });
-        await navigator.share({ files: [file], text: `${text} #${window.SITE.hashtag}\n${shareUrl(card)}` });
+        await navigator.share({ files: [file], text: `${text} #${tag}\n${shareUrl(card)}` });
       } catch (e) { if (e.name !== 'AbortError') status(_t('共有できませんでした。「画像を保存」を使ってください。')); }
     });
     // 非公開ページの URL は、投稿しても他の人が開けないので、投稿のボタンは出さない
