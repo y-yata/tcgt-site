@@ -391,6 +391,9 @@ button.trashbtn { font:inherit; cursor:pointer; }
 #online-cpu-offer { margin: 12px 0; }
 #online-google { margin: 8px 0; min-height: 0; }
 #online-google:empty { display: none; }
+#online-apple { margin: 8px 0; max-width: 400px; }
+#online-apple:empty { display: none; }
+#appleid-signin { height: 44px; }
 .ranking { width: 100%; border-collapse: collapse; }
 .ranking td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
 .ranking td:nth-child(3), .ranking td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }

@@ -11,6 +11,9 @@
   let search = 0;
   // Google のログイン。アプリ（TCG-T）と同じ、ウェブ用のクライアント ID（公開してよい値）
   const GOOGLE_CLIENT_ID = '638335172859-e57gkc7561sm9nbfhr5oga9edv6h692e.apps.googleusercontent.com';
+  // Apple のログイン（Apple Developer の Services ID。秘密ではない）。戻り先はこの1つだけ登録してある
+  const APPLE_SERVICE_ID = 'com.tcgt.app.web';
+  const APPLE_RETURN = 'https://aiyabane.com/kotofuda/';
   const AUTH_KEY = 'kotofuda.auth';
   const POLL_MS = 8000;                   // 相手の更新は Realtime で届く。取りこぼしに備えて、ときどき取り直す
   let client = null, loading = null, channel = null, poll = 0;
@@ -131,7 +134,7 @@
     NOT_WAITING: 'その部屋は、もう始まっているか、閉じています。', CARD_VERSION: 'サイトが新しくなっています。ページを読み込み直してください。',
     NAME_NG: 'その名前は使えません。別の名前にしてください。', NAME_LONG: '名前は12文字までです。',
     RATE_LIMIT: '短い時間に何度も試されました。少し待ってから、もう一度試してください。', PLAYING: '対戦が終わってから、もう一度試してください。',
-    NEED_LOGIN: 'ランクマッチには、ログインが要ります。下の「Google でログイン」から入ってください。',
+    NEED_LOGIN: 'ランクマッチには、ログインが要ります。下の「ログインする」から、Google か Apple で入ってください。',
     BANNED: '通報が重なったため、いまはオンライン対戦に入れません。時間をおいてください。',
     NOT_YOUR_TURN: 'いまは相手の番です。', NOT_PLAYING: 'この対戦は終わっています。', NETWORK: '通信できませんでした。電波を確かめて、もう一度試してください。',
   };
@@ -258,6 +261,43 @@
         window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ja' });
         return { ok: true };
       } catch (e) { return { ok: false, message: 'ログインの部品を読み込めませんでした。' }; }
+    },
+    /**
+     * Apple のログインのボタンを el の中に出す（Apple の JS が描くボタン。ポップアップで開く）。押してログインが済むと done({ ok, message })。
+     * 受け取った ID トークンを Supabase に渡す（Google と同じ形。サーバーに Apple の秘密鍵は置かない）。
+     * 戻り先は Apple Developer の Services ID（com.tcgt.app.web）に登録した https://aiyabane.com/kotofuda/ だけ。ほかの場所では Apple が断る。
+     */
+    async appleButton(el, done) {
+      try {
+        await ready();
+        if (!(window.AppleID && window.AppleID.auth)) await script('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ja_JP/appleid.auth.js');
+        const raw = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+        // scope は email だけ（Supabase の設定で「メールの無い利用者」を断っているため。Apple の「メールを非公開」を選ぶと、Apple の中継のアドレスになる）
+        el.replaceChildren();
+        const holder = document.createElement('div');
+        holder.id = 'appleid-signin';
+        Object.assign(holder.dataset, { color: 'black', border: 'false', type: 'sign-in', height: '44', width: '100%', borderRadius: '12' });
+        el.appendChild(holder);
+        window.AppleID.auth.init({ clientId: APPLE_SERVICE_ID, scope: 'email', redirectURI: APPLE_RETURN, usePopup: true, nonce: hash });
+        const ok = async e => {
+          off();
+          if (match || search) { done({ ok: false, message: '対戦が終わってから、ログインしてください。' }); return; }
+          const token = e.detail && e.detail.authorization && e.detail.authorization.id_token;
+          const { error } = token ? await client.auth.signInWithIdToken({ provider: 'apple', token, nonce: raw }) : { error: true };
+          if (!error) remember();
+          done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
+        };
+        const fail = e => {
+          off();
+          const closed = e.detail && /popup_closed|user_cancelled/.test(String(e.detail.error));
+          done({ ok: false, message: closed ? 'Apple のログインをやめました。' : 'Apple でログインできませんでした。' });
+        };
+        const off = () => { document.removeEventListener('AppleIDSignInOnSuccess', ok); document.removeEventListener('AppleIDSignInOnFailure', fail); };
+        document.addEventListener('AppleIDSignInOnSuccess', ok);
+        document.addEventListener('AppleIDSignInOnFailure', fail);
+        return { ok: true };
+      } catch (e) { return { ok: false, message: 'Apple のログインの部品を読み込めませんでした。' }; }
     },
     /** ランクマッチのランキング（上位と、自分の順位）。まだオンラインを使っていない人は、匿名で入らずに見るだけ（me は null） */
     async ranking() {

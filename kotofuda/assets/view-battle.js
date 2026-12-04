@@ -147,20 +147,22 @@
     $('online-account').textContent = inside ? `ログイン中: ${a.email || 'Google'}` : 'ランクマッチには、ログインが要ります。';
     $('online-login').hidden = inside; $('online-logout').hidden = !inside; $('online-forget').hidden = !inside;
     $('online-rank').className = inside ? 'primary wide' : 'wide';   // 朱の主役は、次に押すもの1つ（ログイン前はログイン）
-    if (inside) $('online-google').replaceChildren();
+    if (inside) { $('online-google').replaceChildren(); $('online-apple').replaceChildren(); }
     if (!document.querySelector('#battle-setup [data-panel="rank"]').hidden) loadBoard(true);   // ログインの状態が分かったら、自分の順位を読み直す
   }
-  /** 「Google でログイン」: Google のボタンを出す（Google のスクリプトを読み込むのは、ここが初めて） */
+  /** 「ログインする」: Google と Apple のボタンを出す（それぞれのスクリプトを読み込むのは、ここが初めて） */
   async function startLogin() {
     if (game) return;
     onlineMsg('ログインの準備をしています…'); $('online-login').disabled = true;
-    const r = await window.Online.googleButton($('online-google'), async done => {
+    const after = async done => {
       onlineMsg(done.ok ? 'ログインしました。' : done.message);
       if (done.ok) { $('online-resume').hidden = true; await showAccount(true); }
-    });
+    };
+    const [g, a] = await Promise.all([window.Online.googleButton($('online-google'), after), window.Online.appleButton($('online-apple'), after)]);
     $('online-login').disabled = false;
-    onlineMsg(r.ok ? '下のボタンから、Google のアカウントを選んでください。' : r.message);
-    if (r.ok) $('online-login').hidden = true;
+    const any = g.ok || a.ok;
+    onlineMsg(any ? '下のボタンから、Google か Apple のアカウントでログインしてください。' + (g.ok && a.ok ? '' : `（${(g.ok ? a : g).message}）`) : g.message);
+    if (any) $('online-login').hidden = true;
   }
   /** 部屋を作る・入る・戻る。どれも、通ればサーバーからの知らせ（onOnline）で画面が切り替わる */
   async function enterOnline(what) {
