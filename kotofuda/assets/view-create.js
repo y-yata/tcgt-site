@@ -62,7 +62,7 @@
       const p = new URLSearchParams(arg), n = (p.get('n') || '').slice(0, 20), v = p.get('v');
       if (!n) return;
       $('name').value = n;
-      show(n, v && v !== CARD_VERSION.id && !(CARD_VERSION.same || []).includes(v) ? _t('このリンクは v{v} のカードです。いまの決まり（v{now}）で作っているので、中身が違うことがあります。', { v, now: CARD_VERSION.id }) : '');
+      show(n, v && v !== CARD_VERSION.id ? _t('このリンクは v{v} のカードです。いまの決まり（v{now}）で作っているので、中身が違うことがあります。', { v, now: CARD_VERSION.id }) : '');
     },
   });
 })();
