@@ -1,0 +1,61 @@
+/* AIyabane・TCG-T のページの動き（試し）。動かすのは motion.js。
+   既存の site.css には手を入れず、ここだけで足す。 */
+
+/* ---- 背景の列（AIyabane のトップの見出しの欄） ---- */
+.has-wall { position:relative; overflow:hidden; isolation:isolate; padding:86px 0 78px; }
+.has-wall .wrap { position:relative; z-index:1; }
+.hero-wall {
+  position:absolute; z-index:0; top:-30%; bottom:-30%; right:-4%; width:min(50%, 600px);
+  display:flex; gap:18px; justify-content:flex-end; rotate:-12deg; pointer-events:none;
+  translate:calc(var(--px, 0) * -18px) calc(var(--py, 0) * -14px); transition:translate .6s cubic-bezier(.2,.7,.2,1);
+  -webkit-mask-image:linear-gradient(90deg, transparent 0, rgba(0,0,0,.35) 22%, #000 55%);
+          mask-image:linear-gradient(90deg, transparent 0, rgba(0,0,0,.35) 22%, #000 55%);
+}
+.hw-col { flex:0 0 118px; }
+.hw-col:nth-child(2) { margin-top:-90px; } .hw-col:nth-child(3) { margin-top:-30px; } .hw-col:nth-child(4) { margin-top:-140px; }
+.hw-track { display:flex; flex-direction:column; gap:18px; animation:hw-flow var(--dur, 50s) linear infinite; }
+.hw-col:nth-child(even) .hw-track { animation-direction:reverse; }
+@keyframes hw-flow { from { transform:translateY(0); } to { transform:translateY(calc(-50% - 9px)); } }
+.hw-card, .hw-phone { flex:none; box-shadow:0 10px 26px rgba(60,40,10,.14); }
+.hw-card { aspect-ratio:5/7; background:#fffdf7; border:1px solid #e7dcc6; border-radius:10px; padding:6px; display:flex; flex-direction:column; gap:7px; }
+.hw-card img { width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; display:block; background:radial-gradient(circle at 50% 40%, #fbf3e2, #e8d9bb); }
+.hw-card::before, .hw-card::after { content:""; display:block; height:5px; border-radius:3px; background:#eadfc9; margin:0 4px; }
+.hw-card::after { width:60%; }
+.hw-phone { aspect-ratio:1000/2172; background:#06101d; border-radius:18px; padding:4px; }
+.hw-phone img { width:100%; height:100%; object-fit:cover; border-radius:14px; display:block; }
+.has-wall h1, .has-wall .description, .has-wall .eyebrow { text-shadow:0 0 10px var(--paper, #f6f0e4), 0 0 22px var(--paper, #f6f0e4); }
+@media (max-width:640px) {
+  .has-wall { padding:46px 0 52px; }
+  .hero-wall { width:78%; right:-26%; gap:12px; opacity:.5; }
+  .hw-col { flex-basis:88px; }
+  .hw-track { gap:12px; }
+  @keyframes hw-flow { from { transform:translateY(0); } to { transform:translateY(calc(-50% - 6px)); } }
+}
+
+/* ---- 傾き ---- */
+.tilt { transform:perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition:transform .5s cubic-bezier(.2,.7,.2,1); }
+.tilt.tilting { transition:transform .08s linear; }
+.tilt-glare { position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.5), rgba(255,255,255,0) 55%); mix-blend-mode:soft-light; }
+.tilting .tilt-glare { opacity:1; }
+.app-icon { position:relative; display:block; width:88px; height:88px; border-radius:20px; }
+.app-icon img { display:block; width:100%; height:100%; border-radius:20px; box-shadow:0 8px 22px rgba(30,40,70,.14); }
+@media (max-width:640px) { .app-icon { width:64px; height:64px; } }
+
+/* ---- TCG-T のスマホ（ゆっくり浮き沈み・画面の切り替え） ---- */
+.motion .hero-art .phone { animation:phone-bob 6.5s ease-in-out infinite; }
+@keyframes phone-bob { 0%, 100% { translate:0 0; } 50% { translate:0 -12px; } }
+.phone .tilt-glare { border-radius:35px; z-index:2; }
+.phone.cycling { display:grid; }
+.phone.cycling img { grid-area:1/1; transition:opacity .9s ease; opacity:0; }
+.phone.cycling img.on { opacity:1; }
+
+/* ---- 画面に入ったら出す ---- */
+.rv { opacity:0; translate:0 22px; }
+.rv.rv-in { opacity:1; translate:0 0; transition:opacity .7s ease, translate .8s cubic-bezier(.2,.7,.2,1); transition-delay:calc(var(--i, 0) * 90ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-track, .motion .hero-art .phone { animation:none !important; }
+  .hero-wall { translate:none; }
+  .rv { opacity:1; translate:none; }
+}
