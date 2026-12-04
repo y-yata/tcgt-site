@@ -715,7 +715,7 @@
       $(prefix + '-life').textContent = String(lp.life);
       $(prefix + '-lifebox').className = 'life' + (lp.changed ? ' ' + lp.changed : '') + (lp.life <= 2 ? ' low' : '');
       $(prefix + '-lifebox').setAttribute('aria-label', `${seat === ME ? 'あなた' : foeLabel()}のライフ ${lp.life}`);
-      $(prefix + '-info').replaceChildren(`山札 ${pl.deck.length}・`, button(`捨て札 ${pl.trash.length}`, () => showTrash(seat), 'trashbtn'));
+      $(prefix + '-info').replaceChildren(el('span', { className: 'stat', textContent: `山札 ${pl.deck.length}` }), button(`捨て札 ${pl.trash.length}`, () => showTrash(seat), 'trashbtn stat'));
       // 自分の番はリソース、相手の番の間は「余り」（「リソースを1つ使ってよい」の効果に使える）
       $(prefix + '-res').replaceChildren(...gems(seat, pl, s.active === seat));
       const slots = Array.from({ length: 5 }, (_, i) => (pl.field[i] ? unitNode(pl.field[i], seat) : el('span', { className: 'emptyslot' })));
