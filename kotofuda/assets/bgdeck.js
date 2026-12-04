@@ -1,40 +1,34 @@
-// 背景のカードの壁（試し・2026-12-04）。「作る」「10連」の後ろで、カードの列がゆっくり流れる。
+// 背景のカードの壁。「作る」「10連」の後ろで、カードの列がゆっくり流れる。
 // カーソル（指）に合わせて少しずれて、奥行きを出す。文字が読めるように薄く出す。
-// 持っているカードが多ければそれを、少なければ見本の言葉のカードを使う。
+// 絵は前もって描いた見本のカード 20 枚（assets/bgwall/01〜20.webp・合わせて約 260KB）。
+// その場で描くと、1枚ごとに元の大きな絵を読み込んで描くので重かった（約 5MB・数秒）。
+// 描き直すときは、見本の言葉（下の NAMES）を CardRender.drawCard で 200×279 に描き、cwebp -q 72 で WebP にする。
 (function () {
   const { $, el } = window.UI;
-  const Store = window.Store;
-  const SAMPLE = ['ねこ', 'かみなり', 'たんぽぽ', 'りゅう', 'まんげつ', 'ひまわり', 'くじら', 'ほうおう',
-    'きつね', 'さくら', 'とけい', 'おおかみ', 'にじ', 'ほたる', 'あらし', 'ゆき', 'たいよう', 'うみ'];
+  // [言葉, レア度]（見本の言葉 → bgwall/NN.webp。レア度は光り方に使う）
+  const NAMES = [['ねこ', 'SSR'], ['かみなり', 'SR'], ['たんぽぽ', 'N'], ['りゅう', 'N'], ['まんげつ', 'UR'], ['ひまわり', 'R'], ['くじら', 'N'],
+    ['ほうおう', 'N'], ['きつね', 'N'], ['さくら', 'SR'], ['とけい', 'SR'], ['おおかみ', 'R'], ['にじ', 'SR'], ['ほたる', 'SR'], ['あらし', 'SR'],
+    ['ゆき', 'R'], ['たいよう', 'R'], ['うみ', 'R'], ['ほし', 'SSR'], ['もみじ', 'R']];
   const COLS = 5, PER_COL = 4;
   let built = false;
 
-  function pick() {
-    const owned = Store.cards().map(c => c.name);
-    const names = owned.length >= COLS * PER_COL ? owned.slice().sort(() => Math.random() - 0.5) : SAMPLE.concat(owned);
-    return names.slice(0, COLS * PER_COL).map(n => Store.cardOf(n));
-  }
-
-  async function build() {
+  function build() {
     if (built) return;
     built = true;
-    const deck = $('bgdeck');
-    const cards = pick();
-    const jobs = [];
+    const order = NAMES.map((n, i) => i).sort(() => Math.random() - 0.5);
     const cols = [];
     for (let c = 0; c < COLS; c++) {
-      const mine = cards.slice(c * PER_COL, c * PER_COL + PER_COL);
+      const mine = order.slice(c * PER_COL, c * PER_COL + PER_COL);
       // 同じ並びを2回つなげて、半分流れたら始めに戻す（切れ目なく流れ続ける）
-      const items = mine.concat(mine).map(card => {
-        const canvas = el('canvas', { width: 210, height: 293 });
-        jobs.push(window.UI.paintThumb(canvas, card));
-        return el('div', { className: 'bgcard', dataset: { r: window.UI.lookRarity(card) } }, canvas);
+      const items = mine.concat(mine).map(i => {
+        const img = el('img', { src: `assets/bgwall/${String(i + 1).padStart(2, '0')}.webp`, alt: '', width: 200, height: 279, decoding: 'async' });
+        img.onload = () => img.classList.add('in');
+        return el('div', { className: 'bgcard', dataset: { r: NAMES[i][1] } }, img);
       });
       cols.push(el('div', { className: 'bgcol', style: `--c:${c}` }, el('div', { className: 'bgtrack' }, ...items)));
     }
-    deck.replaceChildren(el('div', { className: 'bgwall' }, ...cols));
-    await Promise.all(jobs).catch(() => {});
-    deck.classList.add('ready');
+    $('bgdeck').replaceChildren(el('div', { className: 'bgwall' }, ...cols));
+    $('bgdeck').classList.add('ready');
   }
 
   // カーソルに合わせて、壁を少しずらす
@@ -53,7 +47,5 @@
     }, { passive: true });
   }
 
-  // 絵を描くのは重いので、ページが落ち着いてから作る
-  const later = window.requestIdleCallback || (f => setTimeout(f, 600));
-  later(() => build());
+  build();
 })();
