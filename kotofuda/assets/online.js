@@ -258,7 +258,7 @@
             done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
           },
         });
-        window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ja' });
+        window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ja', width: Math.min(400, (el.parentElement && el.parentElement.clientWidth) || 400) });   // Apple のボタンと幅をそろえる（Google の上限は 400）
         return { ok: true };
       } catch (e) { return { ok: false, message: 'ログインの部品を読み込めませんでした。' }; }
     },

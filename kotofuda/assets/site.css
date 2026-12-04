@@ -389,7 +389,7 @@ button.trashbtn { font:inherit; cursor:pointer; }
 .timer.low { color:#c0392b; font-weight:700; }
 .statline b { font-size: 1.8rem; }
 #online-cpu-offer { margin: 12px 0; }
-#online-google { margin: 8px 0; min-height: 0; }
+#online-google { margin: 8px 0; min-height: 0; max-width: 400px; }
 #online-google:empty { display: none; }
 #online-apple { margin: 8px 0; max-width: 400px; }
 #online-apple:empty { display: none; }
