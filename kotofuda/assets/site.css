@@ -955,4 +955,8 @@ dialog.modal:focus { outline:none; }
 .footapp-links a::after { content:'↗'; margin-left:3px; font-weight:400; opacity:.6; }
 /* 言語の選択 */
 .lang-pick { font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card, #fff); color:inherit; }
-.footlang { text-align:center; margin:8px 0 0; }
+.langbtn { position:relative; display:inline-flex; align-items:center; gap:3px; min-height:44px; color:var(--sub); font-size:12px; font-weight:700; letter-spacing:.03em; }
+.langbtn:hover, .langbtn:focus-within { color:var(--link); }
+.langbtn select { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px; }
+@media (max-width: 480px) { header nav { gap:10px; } .langbtn > span { display:none; } }
+@media (max-width: 360px) { header nav { gap:7px; } .me-chip { margin-left:6px; } header { gap:0 6px; } header .maker { display:block; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; line-height:44px; } }

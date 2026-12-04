@@ -83,6 +83,7 @@
   /** HTML に書いた日本語を訳す。
    *  - 文字だけの部分（テキストノード）と placeholder・aria-label・title・alt は、表にあればそのまま置きかえる
    *  - 中にリンクなどを含む文は、その要素に data-i18n を付ける。キーは中身の HTML（空白を1つにつめたもの）
+   *  - 同じ日本語でも場面で訳を変えたいときは data-i18n="別のキー" と書く（そのキーで引く。日本語の表示は中身のまま）
    *  - data-noi18n の付いた要素の中は訳さない */
   const norm = h => h.trim().replace(/\s+/g, ' ');
   function apply(root = document.body) {
@@ -91,7 +92,7 @@
     if (MSG[document.title]) document.title = MSG[document.title];
     const meta = document.querySelector('meta[name="description"]');
     if (meta && MSG[meta.content]) meta.content = MSG[meta.content];
-    root.querySelectorAll('[data-i18n]').forEach(e => { const tr = MSG[norm(e.innerHTML)]; if (tr != null) e.innerHTML = tr; });
+    root.querySelectorAll('[data-i18n]').forEach(e => { const tr = MSG[e.getAttribute('data-i18n') || norm(e.innerHTML)]; if (tr != null) e.innerHTML = tr; });
     const skip = n => { for (let e = n.parentElement; e && e !== root.parentElement; e = e.parentElement) if (e.hasAttribute('data-i18n') || e.hasAttribute('data-noi18n') || /^(SCRIPT|STYLE)$/.test(e.tagName)) return true; return false; };
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const list = []; for (let n = w.nextNode(); n; n = w.nextNode()) list.push(n);
@@ -116,7 +117,13 @@
   function cssWords() { const st = document.documentElement.style; st.setProperty('--t-res', JSON.stringify(t('リソース'))); st.setProperty('--t-ad', JSON.stringify(t('広告'))); }
   document.addEventListener('DOMContentLoaded', () => {
     if (lang !== 'ja') cssWords();
-    for (const el of document.querySelectorAll('[data-lang-pick]')) el.append(picker());
+    for (const el of document.querySelectorAll('[data-lang-pick]')) {
+      // data-lang-pick="icon": ヘッダーの小さいボタン（地球の印といまの言語の略号。押すと一覧が出る）
+      if (el.dataset.langPick === 'icon') {
+        el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span aria-hidden="true">' + lang.toUpperCase() + '</span>');
+      }
+      el.append(picker());
+    }
   });
   // 訳の表を読む（同期で読み、あとの script より先に効かせる）
   // i18n.js は body の終わり（ほかの script より前）で読む。表を読んだすぐあとに、そこまでの HTML を訳す
