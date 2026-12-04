@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fff3d6">
+<title>ことふだカードゲーム｜名前や言葉がカードになる</title>
+<meta name="description" content="名前や言葉を入れると、その言葉だけのカードが1枚できます。集めてデッキを組み、対戦できます。">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#create">ことふだカードゲーム</a>
+  <a class="mission-chip" href="#mission">金箔 <b id="head-gold">0</b><span>ミッション</span><i id="head-dot" hidden></i></a>
+  <nav><a href="howto/">遊び方</a><a href="notes/">注意書き</a></nav>
+</header>
+<nav class="tabs" aria-label="メニュー">
+  <a href="#create" data-tab="create">作る</a>
+  <a href="#pack" data-tab="pack">10連</a>
+  <a href="#cards" data-tab="cards">カード</a>
+  <a href="#deck" data-tab="deck">デッキ</a>
+  <a href="#battle" data-tab="battle">対戦</a>
+</nav>
+<main>
+  <section data-view="create">
+    <h1>名前を入れると、カードが1枚できます</h1>
+    <p class="lead">同じ言葉なら、いつ・誰が入れても同じカード。作るのは何回でもできます。</p>
+    <form id="create-form" class="entry">
+      <input id="name" maxlength="20" autocomplete="off" enterkeyhint="go" placeholder="名前や好きな言葉" aria-label="カードにする言葉">
+      <button type="submit" id="create-go" class="primary">作る</button>
+    </form>
+    <p class="small">入れた言葉はこの端末の中だけで使い、どこにも送りません。ほかの人の名前は、本人がいやがらないように使ってください。人を傷つける言葉は入れないでください。</p>
+    <div id="create-result" hidden>
+      <div id="create-card"></div>
+      <div id="create-actions" class="actions"></div>
+      <p id="create-status" class="small center" role="status"></p>
+      <p class="small center">「X に投稿する」では画像は付きません。付けたいときは、先に画像を保存してください。<br><a href="#cards">手に入れたカードを見る</a></p>
+    </div>
+  </section>
+
+  <section data-view="pack" hidden>
+    <h1>10連</h1>
+    <div class="switch" role="group" aria-label="10連の種類">
+      <button type="button" id="mode-random" aria-pressed="true">おまかせ</button>
+      <button type="button" id="mode-names" aria-pressed="false">名前を入れる</button>
+    </div>
+    <div id="names-box">
+      <p class="lead">名前や言葉を入れて、順にめくれます。「＋」で10個まで増やせます。回数の制限はありません。</p>
+      <fieldset class="affix">
+        <legend>全員に同じ言葉を付ける（なくても大丈夫）</legend>
+        <label>前に<input id="names-prefix" maxlength="10" autocomplete="off" placeholder="例: 炎の"></label>
+        <label>後ろに<input id="names-suffix" maxlength="10" autocomplete="off" placeholder="例: ドラゴン"></label>
+      </fieldset>
+      <ol id="names-list" class="namelist"></ol>
+      <button type="button" id="names-add" class="wide addfield">＋ 欄を足す</button>
+      <p class="names-foot"><span id="names-note" class="small" role="status"></span><button type="button" id="names-clear" class="tiny">全部消す</button></p>
+      <button type="button" id="names-go" class="primary wide">まとめて作る</button>
+      <p class="small">入れた言葉はこの端末の中だけで使い、どこにも送りません。ほかの人の名前は、本人がいやがらないように使ってください。人を傷つける言葉は入れないでください。</p>
+    </div>
+    <p id="random-lead" class="lead">ランダムな言葉のカードが10枚出ます。</p>
+    <div class="packbox">
+      <img src="art/pack/pack.webp" alt="" class="packart">
+      <p id="pull-left" class="big-note"></p>
+      <button type="button" id="pull" class="primary wide"></button>
+      <button type="button" id="reward" class="wide" hidden>動画を見て、もう1回引く</button>
+      <p id="pull-note" class="small center"></p>
+      <label class="check"><input type="checkbox" id="skip-opening"> 開封の演出を省く</label>
+      <button type="button" id="pull-reset" class="devonly" hidden>（手元の確認用）回数を戻す</button>
+    </div>
+    <p id="rates-line" class="small">レア度の出る割合の目安: <span id="rates">N 22% / R 30% / SR 34% / SSR 11% / UR 3%</span></p>
+    <div id="pull-result" hidden>
+      <h2>今回のカード</h2>
+      <ol id="pull-grid" class="grid5"></ol>
+      <p class="small"><a href="#cards">手に入れたカードを見る</a></p>
+    </div>
+  </section>
+
+  <section data-view="cards" hidden>
+    <h1>手に入れたカード</h1>
+    <p id="cards-count" class="small"></p>
+    <p class="goldline"><b>金箔 <span id="gold-count">0</span></b><span class="small">カードを押すと、金箔で絵を上の段にできます。</span></p>
+    <button type="button" id="gold-add" class="devonly" hidden>（手元の確認用）金箔を100増やす</button>
+    <p id="storage-warn" class="small warn" hidden>このブラウザでは保存できていません。ページを閉じるとカードが消えます。下の「ことふだコード」で控えてください。</p>
+    <p id="cards-empty" class="box">まだカードがありません。<a href="#create">言葉から作る</a>か、<a href="#pack">10連</a>を引いてください。</p>
+    <div id="cards-tools" class="filters">
+      <input id="f-text" type="search" placeholder="名前で探す" aria-label="名前で探す">
+      <select id="f-rarity" aria-label="レア度"><option value="">レア度: すべて</option><option>UR</option><option>SSR</option><option>SR</option><option>R</option><option>N</option></select>
+      <select id="f-color" aria-label="色"><option value="">色: すべて</option><option>火</option><option>氷</option><option>雷</option><option>光</option></select>
+      <select id="f-kind" aria-label="種類"><option value="">種類: すべて</option><option value="chara">キャラ</option><option value="spell">呪文</option></select>
+      <select id="f-cost" aria-label="コスト"><option value="">コスト: すべて</option><option value="1">コスト1</option><option value="2">コスト2</option><option value="3">コスト3</option></select>
+      <select id="f-sort" aria-label="並べ方"><option value="new">新しい順</option><option value="rarity">レア度順</option><option value="cost">コスト順</option><option value="name">名前順</option></select>
+    </div>
+    <p id="cards-none" class="small" hidden>条件に合うカードがありません。</p>
+    <ol id="cards-grid" class="grid5"></ol>
+    <button type="button" id="cards-more" class="wide" hidden>もっと見る</button>
+
+    <details class="box" id="app-export">
+      <summary>TCG-T に書き出す（カード一覧の ZIP）</summary>
+      <p class="small">カードの絵と、コスト・パワー・色・特徴などをまとめた ZIP を作ります。デッキと盤面は入りません（デッキは「デッキ」の画面から書き出せます）。</p>
+      <label class="field">書き出すカード<select id="export-range">
+        <option value="new">まだ書き出していない分（絵を変えた分も）</option>
+        <option value="shown">いま絞り込んで表示している分</option>
+        <option value="all">全部</option>
+      </select></label>
+      <label class="field" id="export-part-box" hidden>何回目の分<select id="export-part"></select></label>
+      <button type="button" id="export-make" class="wide">ZIP を作る</button>
+      <p id="export-status" class="small" role="status"></p>
+      <div id="export-done" class="box" hidden>
+        <a id="export-link" class="button primary wide">ZIP を保存する</a>
+        <p class="small">アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
+      </div>
+    </details>
+
+    <details class="box">
+      <summary>控え・受け渡し</summary>
+      <h3>ことふだコードを作る</h3>
+      <p class="small">持っているカードの言葉とデッキを、短い文字にします。控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
+      <button type="button" id="code-make">コードを作る</button>
+      <textarea id="code-out" readonly rows="3" aria-label="作ったことふだコード" hidden></textarea>
+      <div id="code-tools" class="actions" hidden><button type="button" id="code-copy">コピー</button><button type="button" id="code-save">ファイルに保存</button></div>
+      <h3>読み込む</h3>
+      <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
+      <button type="button" id="code-load">コードを読み込む</button>
+      <p class="small">ファイル（保存したコード、または TCG-T で書き出した ZIP）からも読み込めます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
+      <label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label>
+      <p id="transfer-status" class="small warn" role="status"></p>
+    </details>
+  </section>
+
+  <section data-view="deck" hidden>
+    <div id="deck-index">
+      <h1>デッキ</h1>
+      <p class="lead">持っているカードで20枚。同じ名前は2枚まで、UR は1種類まで。</p>
+      <p id="deck-empty" class="box">まだデッキがありません。</p>
+      <ul id="deck-list"></ul>
+      <button type="button" id="deck-new" class="primary wide">新しいデッキを作る</button>
+    </div>
+    <div id="deck-edit" hidden>
+      <p class="small"><a href="#deck">‹ デッキの一覧へ</a></p>
+      <input id="deck-name" maxlength="30" aria-label="デッキの名前">
+      <div class="deckhead"><b id="deck-count"></b><span><button type="button" id="deck-auto">おまかせで埋める</button> <button type="button" id="deck-clear">全部外す</button></span></div>
+      <p id="deck-state" class="small" role="status"></p>
+      <p id="deck-curve" class="small"></p>
+      <ol id="deck-cards" class="grid5"></ol>
+      <button type="button" id="deck-battle" class="primary wide" hidden>このデッキで対戦する</button>
+      <h2>持っているカードから入れる</h2>
+      <div class="filters">
+        <input id="pool-text" type="search" placeholder="名前で探す" aria-label="名前で探す">
+        <select id="pool-cost" aria-label="コスト"><option value="">コスト: すべて</option><option value="1">コスト1</option><option value="2">コスト2</option><option value="3">コスト3</option></select>
+      </div>
+      <p id="pool-empty" class="small">入れられるカードがありません。<a href="#pack">10連</a>や<a href="#create">言葉から作る</a>で増やせます。</p>
+      <ol id="pool-cards" class="grid5"></ol>
+      <button type="button" id="pool-more" class="wide" hidden>もっと見る</button>
+      <h2>TCG-T で遊ぶ</h2>
+      <button type="button" id="make" class="wide">デッキの ZIP を作る</button>
+      <p id="zipstatus" class="small" role="status"></p>
+      <div id="zipdone" class="box" hidden>
+        <a id="ziplink" class="button primary wide">ZIP を保存する</a>
+        <p>アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。<a href="howto/#app">くわしい手順</a></p>
+        <p class="small">保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。</p>
+      </div>
+      <p><button type="button" id="deck-delete" class="danger"></button></p>
+    </div>
+  </section>
+
+  <section data-view="mission" hidden>
+    <h1>ミッション</h1>
+    <p class="goldline"><b>金箔 <span id="mission-gold">0</span></b><span class="small">金箔は、<a href="#cards">カード</a>の絵の格上げに使います。</span></p>
+    <h2>今日のお題</h2>
+    <ul id="mission-daily" class="missions"></ul>
+    <p class="small">お題は毎日変わります。達成したら、その日のうちに受け取ってください。</p>
+    <h2>目標（一度だけ）</h2>
+    <div id="mission-total" class="mission-total"></div>
+    <ul id="mission-once" class="missions"></ul>
+    <p class="small">CPU に勝つ目標は、自分のデッキが相手の対戦と、投了で終わった対戦は数えません。</p>
+  </section>
+
+  <section data-view="battle" hidden>
+    <div id="battle-setup">
+      <h1>CPU と対戦</h1>
+      <p class="lead">ルールと効果は自動で処理します。<a href="howto/">遊び方</a></p>
+      <button type="button" id="battle-tutorial" class="wide">はじめての人は：練習の対戦（約3分）</button>
+      <p id="battle-nodeck" class="box">自分のデッキがまだ無いので、おためしデッキで遊べます。<a href="#deck">デッキを作る</a></p>
+      <label class="field">自分のデッキ<select id="battle-mine"></select></label>
+      <label class="field">CPU のデッキ<select id="battle-foe"></select></label>
+      <p id="foe-desc" class="small"></p>
+      <div class="field">CPU の強さ
+        <div class="switch" id="battle-level" role="group" aria-label="CPU の強さ">
+          <button type="button" data-level="easy">やさしい</button>
+          <button type="button" data-level="normal">ふつう</button>
+          <button type="button" data-level="hard">つよい</button>
+        </div>
+        <p id="level-desc" class="small"></p>
+      </div>
+      <button type="button" id="battle-start" class="primary wide">対戦を始める</button>
+      <button type="button" id="battle-resume" class="wide" hidden>中断した対戦を続ける</button>
+      <div class="box onlinebox">
+        <h2>友達と対戦（オンライン）</h2>
+        <p class="small">合言葉を伝えて、離れた友達と対戦します。上の「自分のデッキ」を使います。<br>オンラインでは、デッキのカードの名前と下の名前がサーバーに送られ、出したカードと名前は相手に見えます。人を傷つける言葉は使えません。くわしくは<a href="notes/">注意書き</a>へ。</p>
+        <label class="field">相手に見せる名前（12文字まで・空なら「ななし」）<input id="online-name" maxlength="12" autocomplete="off" placeholder="ななし"></label>
+        <button type="button" id="online-create" class="wide">部屋を作る（合言葉を出す）</button>
+        <label class="field">友達の合言葉（数字6桁）<input id="online-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="例: 123456"></label>
+        <button type="button" id="online-join" class="wide">合言葉で入る</button>
+        <button type="button" id="online-resume" class="wide" hidden>オンラインの対戦に戻る</button>
+        <h2 class="rankhead">ランクマッチ</h2>
+        <p class="small">近い強さの人と自動で組み、勝ち負けでレートが動きます。相手に見せる名前とレートは、ランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。</p>
+        <p id="online-account" class="small" role="status"></p>
+        <button type="button" id="online-login" class="wide">Google でログイン</button>
+        <div id="online-google"></div>
+        <button type="button" id="online-logout" class="wide" hidden>ログアウト</button>
+        <button type="button" id="online-forget" class="wide" hidden>レートと戦績を消す</button>
+        <button type="button" id="online-rank" class="wide">ランクマッチの相手を探す</button>
+        <button type="button" id="online-stats" class="wide">戦績を見る</button>
+        <button type="button" id="online-ranking" class="wide">ランキングを見る</button>
+        <p id="online-msg" class="small" role="status"></p>
+      </div>
+    </div>
+    <div id="online-wait" hidden>
+      <h1 id="online-wait-title">相手を待っています</h1>
+      <p class="lead" id="online-wait-lead"></p>
+      <p id="online-code-show" class="codebig" role="status"></p>
+      <p class="small" id="online-wait-note"></p>
+      <div id="online-cpu-offer" class="box" hidden>
+        <p>相手がなかなか見つかりません。CPU と対戦しますか？（レートは変わりません）</p>
+        <button type="button" id="online-cpu" class="wide primary">CPU と対戦する</button>
+      </div>
+      <button type="button" id="online-cancel" class="wide">やめる</button>
+    </div>
+    <div id="battle-board" hidden>
+      <svg id="arrows" class="arrows" aria-hidden="true"></svg>
+      <div class="bar" id="foe-bar"><span class="who" id="foe-who">CPU</span><small id="foe-name"></small><span class="life" id="foe-lifebox" role="img"><span id="foe-pips" class="pips"></span><b id="foe-life"></b></span><span id="foe-res" class="res-dots"></span></div>
+      <div class="foe-row"><div id="foe-hand" class="foe-hand" role="img" aria-label="CPU の手札"></div><small id="foe-info"></small></div>
+      <div id="foe-field" class="field-row foe"></div>
+      <div class="midline"><span id="turn-label" class="turn" role="status"></span><span id="turn-timer" class="timer" hidden></span><span><button type="button" id="log-all">記録</button> <button type="button" id="battle-quit">やめる</button></span></div>
+      <ol id="battle-log" aria-live="polite"></ol>
+      <div id="my-field" class="field-row"></div>
+      <div class="bar" id="my-bar"><span class="who">あなた</span><small id="my-info"></small><span class="life" id="my-lifebox" role="img"><span id="my-pips" class="pips"></span><b id="my-life"></b></span><span id="my-res" class="res-dots"></span></div>
+      <div id="coach" class="coachbox" role="status" hidden></div>
+      <div class="prompt" id="prompt-box">
+        <div id="prompt-head" class="p-head"></div>
+        <div id="prompt-ctx" class="p-ctx"></div>
+        <p id="prompt-text" role="status"></p>
+        <p id="prompt-hint" class="p-hint" role="status"></p>
+        <div id="prompt-choices"></div>
+        <div id="prompt-buttons" class="actions"></div>
+      </div>
+      <div id="my-hand"></div>
+    </div>
+  </section>
+  <noscript><p class="warn">このページは JavaScript を使います。</p></noscript>
+</main>
+<footer>
+  <p>カードの絵は画像生成 AI で作った素材の組み合わせです。<a href="notes/">注意書き</a></p>
+  <p><a href="https://aiyabane.com/">AIyabane</a></p>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/dict.js"></script>
+<script src="assets/core.js"></script>
+<script src="assets/missions.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/words.js"></script>
+<script src="assets/render.js"></script>
+<script src="gen/board.js"></script>
+<script src="gen/zipwriter.js"></script>
+<script src="gen/engine.js"></script>
+<script src="assets/carddata.js"></script>
+<script src="assets/deckzip.js"></script>
+<script src="assets/transfer.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/upgrade.js"></script>
+<script src="assets/opening.js"></script>
+<script src="assets/view-create.js"></script>
+<script src="assets/view-pack.js"></script>
+<script src="assets/view-cards.js"></script>
+<script src="assets/view-deck.js"></script>
+<script src="assets/cpudecks.js"></script>
+<script src="assets/tutorial.js"></script>
+<script src="assets/scenes.js"></script>
+<script src="assets/online.js"></script>
+<script src="assets/view-battle.js"></script>
+<script src="assets/view-mission.js"></script>
+<script>
+  UI.register('battle', window.BattleView);
+  UI.start();
+</script>
+</body>
+</html>
