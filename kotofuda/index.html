@@ -37,6 +37,13 @@
       <p id="create-status" class="small center" role="status"></p>
       <p class="small center">「X に投稿する」では画像は付きません。付けたいときは、先に画像を保存してください。<br><a href="#cards">手に入れたカードを見る</a></p>
     </div>
+    <div id="create-empty">
+      <div class="ghostcard" aria-hidden="true"><span>ここにカードが出ます</span></div>
+      <p class="small center">ためしに押してみる</p>
+      <div class="chips" id="create-tries">
+        <button type="button">ねこ</button><button type="button">かみなり</button><button type="button">たんぽぽ</button>
+      </div>
+    </div>
   </section>
 
   <section data-view="pack" hidden>
@@ -178,43 +185,67 @@
 
   <section data-view="battle" hidden>
     <div id="battle-setup">
-      <h1>CPU と対戦</h1>
-      <p class="lead">ルールと効果は自動で処理します。<a href="howto/">遊び方</a></p>
-      <button type="button" id="battle-tutorial" class="wide">はじめての人は：練習の対戦（約3分）</button>
-      <p id="battle-nodeck" class="box">自分のデッキがまだ無いので、おためしデッキで遊べます。<a href="#deck">デッキを作る</a></p>
-      <label class="field">自分のデッキ<select id="battle-mine"></select></label>
-      <label class="field">CPU のデッキ<select id="battle-foe"></select></label>
-      <p id="foe-desc" class="small"></p>
-      <div class="field">CPU の強さ
-        <div class="switch" id="battle-level" role="group" aria-label="CPU の強さ">
-          <button type="button" data-level="easy">やさしい</button>
-          <button type="button" data-level="normal">ふつう</button>
-          <button type="button" data-level="hard">つよい</button>
-        </div>
-        <p id="level-desc" class="small"></p>
-      </div>
-      <button type="button" id="battle-start" class="primary wide">対戦を始める</button>
-      <button type="button" id="battle-resume" class="wide" hidden>中断した対戦を続ける</button>
-      <div class="box onlinebox">
-        <h2>友達と対戦（オンライン）</h2>
-        <p class="small">合言葉を伝えて、離れた友達と対戦します。上の「自分のデッキ」を使います。<br>オンラインでは、デッキのカードの名前と下の名前がサーバーに送られ、出したカードと名前は相手に見えます。人を傷つける言葉は使えません。くわしくは<a href="notes/">注意書き</a>へ。</p>
-        <label class="field">相手に見せる名前（12文字まで・空なら「ななし」）<input id="online-name" maxlength="12" autocomplete="off" placeholder="ななし"></label>
-        <button type="button" id="online-create" class="wide">部屋を作る（合言葉を出す）</button>
-        <label class="field">友達の合言葉（数字6桁）<input id="online-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="例: 123456"></label>
-        <button type="button" id="online-join" class="wide">合言葉で入る</button>
+      <h1>対戦</h1>
+      <div id="battle-back" class="resumebox">
+        <button type="button" id="battle-resume" class="wide" hidden>中断した CPU 戦を続ける</button>
         <button type="button" id="online-resume" class="wide" hidden>オンラインの対戦に戻る</button>
-        <h2 class="rankhead">ランクマッチ</h2>
-        <p class="small">近い強さの人と自動で組み、勝ち負けでレートが動きます。相手に見せる名前とレートは、ランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。</p>
-        <p id="online-account" class="small" role="status"></p>
-        <button type="button" id="online-login" class="wide">Google でログイン</button>
-        <div id="online-google"></div>
-        <button type="button" id="online-logout" class="wide" hidden>ログアウト</button>
-        <button type="button" id="online-forget" class="wide" hidden>レートと戦績を消す</button>
-        <button type="button" id="online-rank" class="wide">ランクマッチの相手を探す</button>
-        <button type="button" id="online-stats" class="wide">戦績を見る</button>
-        <button type="button" id="online-ranking" class="wide">ランキングを見る</button>
-        <p id="online-msg" class="small" role="status"></p>
       </div>
+      <label class="field">自分のデッキ<select id="battle-mine"></select></label>
+      <p id="battle-nodeck" class="small">デッキがまだ無いので、おためしデッキで遊べます。<a href="#deck">デッキを作る</a></p>
+      <div class="switch modes" id="battle-mode" role="group" aria-label="対戦の相手">
+        <button type="button" data-mode="cpu">CPU</button>
+        <button type="button" data-mode="friend">友達</button>
+        <button type="button" data-mode="rank">ランク</button>
+      </div>
+
+      <div class="modepanel" data-panel="cpu">
+        <p class="lead">ルールと効果は自動で処理します。<a href="howto/">遊び方</a></p>
+        <label class="field">CPU のデッキ<select id="battle-foe"></select></label>
+        <p id="foe-desc" class="small"></p>
+        <div class="field">CPU の強さ
+          <div class="switch" id="battle-level" role="group" aria-label="CPU の強さ">
+            <button type="button" data-level="easy">やさしい</button>
+            <button type="button" data-level="normal">ふつう</button>
+            <button type="button" data-level="hard">つよい</button>
+          </div>
+          <p id="level-desc" class="small"></p>
+        </div>
+        <button type="button" id="battle-start" class="primary wide">対戦を始める</button>
+        <button type="button" id="battle-tutorial" class="wide">はじめての人は：練習の対戦（約3分）</button>
+      </div>
+
+      <div class="modepanel" data-panel="friend rank" hidden>
+        <label class="field">相手に見せる名前（12文字まで）<input id="online-name" maxlength="12" autocomplete="off" placeholder="ななし"></label>
+      </div>
+
+      <div class="modepanel" data-panel="friend" hidden>
+        <p class="lead">合言葉を伝えて、離れた友達と対戦します。</p>
+        <button type="button" id="online-create" class="primary wide">部屋を作る（合言葉を出す）</button>
+        <p class="or">または</p>
+        <div class="entry">
+          <input id="online-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="友達の合言葉（6桁）" aria-label="友達の合言葉（数字6桁）">
+          <button type="button" id="online-join">入る</button>
+        </div>
+        <p class="small">オンラインでは、デッキのカードの名前と上の名前がサーバーに送られ、出したカードと名前は相手に見えます。人を傷つける言葉は使えません。<a href="notes/">注意書き</a></p>
+      </div>
+
+      <div class="modepanel" data-panel="rank" hidden>
+        <p class="lead">近い強さの人と自動で組み、勝ち負けでレートが動きます。</p>
+        <p id="online-account" class="small" role="status"></p>
+        <button type="button" id="online-login" class="primary wide">Google でログイン</button>
+        <div id="online-google"></div>
+        <button type="button" id="online-rank" class="wide">ランクマッチの相手を探す</button>
+        <div class="pair">
+          <button type="button" id="online-stats">戦績</button>
+          <button type="button" id="online-ranking">ランキング</button>
+        </div>
+        <p class="small">名前とレートはランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。デッキのカードの名前もサーバーに送られ、出したカードは相手に見えます。<a href="notes/">注意書き</a></p>
+        <div class="pair quiet">
+          <button type="button" id="online-logout" hidden>ログアウト</button>
+          <button type="button" id="online-forget" class="danger" hidden>レートと戦績を消す</button>
+        </div>
+      </div>
+      <p id="online-msg" class="small" role="status"></p>
     </div>
     <div id="online-wait" hidden>
       <h1 id="online-wait-title">相手を待っています</h1>
@@ -251,8 +282,8 @@
   <noscript><p class="warn">このページは JavaScript を使います。</p></noscript>
 </main>
 <footer>
-  <p>カードの絵は画像生成 AI で作った素材の組み合わせです。<a href="notes/">注意書き</a></p>
-  <p><a href="https://aiyabane.com/">AIyabane</a></p>
+  <p>カードの絵は画像生成 AI で作った素材の組み合わせです。</p>
+  <p class="footlinks"><a href="howto/">遊び方</a><a href="notes/">注意書き</a><a href="https://aiyabane.com/">AIyabane</a></p>
 </footer>
 <script src="assets/config.js"></script>
 <script src="assets/dict.js"></script>

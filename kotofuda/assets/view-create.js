@@ -33,6 +33,8 @@
   }
 
   $('create-form').onsubmit = e => { e.preventDefault(); $('name').blur(); show($('name').value); };
+  // ためしの言葉: 押すと、その言葉で1枚作る
+  for (const b of $('create-tries').children) b.onclick = () => { $('name').value = b.textContent; show(b.textContent); };
 
   register('create', {
     show(arg) {

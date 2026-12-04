@@ -383,15 +383,9 @@ button.trashbtn { font:inherit; color:var(--accent); background:none; border:0; 
 .unit .lens { position:absolute; bottom:2px; left:2px; width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1; border-radius:50%; background:rgba(255,255,255,.92); box-shadow:0 1px 3px rgba(0,0,0,.4); cursor:pointer; z-index:2; }
 
 /* オンライン対戦 */
-.onlinebox { margin-top: 20px; }
-.onlinebox h2 { margin: 0 0 6px; font-size: 1.05rem; }
-.onlinebox .wide, .onlinebox .field { margin-top: 8px; }
 .codebig { font-size: 2.6rem; font-weight: 700; letter-spacing: .25em; text-align: center; margin: 18px 0; font-variant-numeric: tabular-nums; }
-.onlinebox #online-name { display:block; width:100%; font:inherit; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; margin-top:4px; }
-.onlinebox #online-code { display:block; width:100%; font:inherit; font-size:20px; letter-spacing:.2em; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; margin-top:4px; }
 .timer { font-size:12px; font-variant-numeric: tabular-nums; color: var(--muted, #776); margin-left:6px; }
 .timer.low { color:#c0392b; font-weight:700; }
-.onlinebox .rankhead { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .statline b { font-size: 1.8rem; }
 #online-cpu-offer { margin: 12px 0; }
 #online-google { margin: 8px 0; min-height: 0; }
@@ -403,3 +397,28 @@ button.trashbtn { font:inherit; color:var(--accent); background:none; border:0; 
 
 /* 押す所は高さ 44px 以上が基本。盤面の上の小さな部品（カード・±・細い帯）は、盤面の寸法を優先して外す */
 .stepper button, button.tiny, .midline button, button.trashbtn, button.thumb, button.unit, button.handcard, button.choice, .deckhead button { min-height:0; }
+
+/* 対戦の前の画面: 相手の種類（CPU・友達・ランク）を選ぶと、その欄だけが出る */
+#battle-setup .wide { margin-top:8px; }
+.resumebox { background:var(--wash); border:1px solid var(--line); border-radius:12px; padding:4px 12px 12px; margin:10px 0 14px; }
+.switch.modes { max-width:none; margin:14px 0 16px; }
+.switch.modes button { font-size:15px; padding:12px 0; }
+.modepanel .lead { margin-bottom:12px; }
+.field input { display:block; width:100%; font:inherit; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin-top:4px; min-height:44px; }
+.or { display:flex; align-items:center; gap:10px; color:var(--sub); font-size:12px; margin:14px 0 10px; }
+.or::before, .or::after { content:''; flex:1; border-top:1px solid var(--line); }
+#online-code { letter-spacing:.08em; font-variant-numeric:tabular-nums; }
+.pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+.pair.quiet { margin-top:14px; }
+.pair.quiet button { font-size:12px; color:var(--sub); }
+.pair.quiet button.danger { color:#b3261e; }
+.pair:not(:has(button:not([hidden]))) { display:none; }
+button.nudge { background:var(--wash); border-color:#eccdbb; font-weight:700; }
+
+/* 「作る」の最初の画面: まだカードが無いときの見本の枠と、ためしの言葉 */
+#create-result:not([hidden]) + #create-empty { display:none; }
+.ghostcard { width:min(62%, 220px); aspect-ratio:630 / 880; margin:22px auto 6px; border:2px dashed var(--line); border-radius:12px; background:rgba(255,255,255,.55); display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:13px; }
+.chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+.chips button { border-radius:99px; padding:8px 18px; }
+footer p { margin:0; }
+.footlinks { display:flex; flex-wrap:wrap; gap:0 20px; }

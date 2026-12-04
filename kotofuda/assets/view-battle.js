@@ -7,7 +7,7 @@
   const Store = window.Store, E = window.KotofudaEngine;
   const SAVE = 'kotofuda.battle.v1';
   const ME = 0, CPU = 1;
-  const LEVEL_KEY = 'kotofuda.battle.level', FOE_KEY = 'kotofuda.battle.foe';
+  const LEVEL_KEY = 'kotofuda.battle.level', FOE_KEY = 'kotofuda.battle.foe', MODE_KEY = 'kotofuda.battle.mode';
   const LEVELS = {
     easy: { label: 'やさしい', desc: 'ときどき甘い手を打ちます。まずはここから。' },
     normal: { label: 'ふつう', desc: '狙い返されないかを考えて打ちます。' },
@@ -69,11 +69,20 @@
     renderFoe();
     $('battle-mine').value = decks.some(d => d.id === wantDeck) ? wantDeck : decks[0] ? decks[0].id : 'random';
     $('battle-nodeck').hidden = decks.length > 0;
-    // まだ練習していない人には、目立つ形で出す
-    $('battle-tutorial').className = 'wide' + (pref(TUTORIAL_KEY, '') ? '' : ' primary');
+    // まだ練習していない人には、淡い色の地で目に入るようにする（朱の主役は「対戦を始める」1つだけ）
+    $('battle-tutorial').className = 'wide' + (pref(TUTORIAL_KEY, '') ? '' : ' nudge');
     const saved = load();
     $('battle-resume').hidden = !saved || saved.state.winner !== null;
     $('online-resume').hidden = !window.Online.remembered();
+    renderMode();
+  }
+
+  /** 対戦の相手の種類（CPU・友達・ランク）。選んだ種類の欄だけを出す */
+  function renderMode() {
+    const now = ['cpu', 'friend', 'rank'].includes(pref(MODE_KEY, '')) ? pref(MODE_KEY, '') : 'cpu';
+    for (const b of $('battle-mode').children) b.setAttribute('aria-pressed', String(b.dataset.mode === now));
+    for (const p of document.querySelectorAll('#battle-setup .modepanel')) p.hidden = !p.dataset.panel.split(' ').includes(now);
+    $('battle-back').hidden = $('battle-resume').hidden && $('online-resume').hidden;
   }
 
   function renderFoe() {
@@ -136,6 +145,7 @@
     const inside = a.ok && !a.anonymous;
     $('online-account').textContent = inside ? `ログイン中: ${a.email || 'Google'}` : 'ランクマッチには、ログインが要ります。';
     $('online-login').hidden = inside; $('online-logout').hidden = !inside; $('online-forget').hidden = !inside;
+    $('online-rank').className = inside ? 'primary wide' : 'wide';   // 朱の主役は、次に押すもの1つ（ログイン前はログイン）
     if (inside) $('online-google').replaceChildren();
   }
   /** 「Google でログイン」: Google のボタンを出す（Google のスクリプトを読み込むのは、ここが初めて） */
@@ -726,6 +736,7 @@
 
   $('battle-foe').onchange = renderFoe;
   for (const b of $('battle-level').children) b.onclick = () => { level = b.dataset.level; keep(LEVEL_KEY, level); renderFoe(); };
+  for (const b of $('battle-mode').children) b.onclick = () => { keep(MODE_KEY, b.dataset.mode); $('online-msg').textContent = ''; renderMode(); };
   $('battle-start').onclick = () => start($('battle-mine').value, $('battle-foe').value);
   $('battle-resume').onclick = () => { game = load(); mode = null; picked = []; showBoard(); };
   $('log-all').onclick = () => modal(el('ol', { className: 'logfull' }, ...game.state.log.map(l => el('li', { textContent: (l.p === null ? '' : l.p === ME ? 'あなた: ' : foeLabel() + ': ') + l.text }))));
