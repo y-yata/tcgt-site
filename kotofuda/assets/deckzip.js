@@ -57,7 +57,7 @@
     deckJson.deck.name = deckName;
     deckJson.deck.cover = codeOf(cover);
     deckJson.deck.piles = [
-      { id: 'mainDeck', name: 'デッキ', cards: entries.map(e => ({ code: codeOf(e.card), count: e.count })) },
+      { id: 'mainDeck', name: 'メインデッキ', cards: entries.map(e => ({ code: codeOf(e.card), count: e.count })) },
       ...deckJson.deck.piles.filter(p => p.id !== 'mainDeck'),
     ];
     zip.text('game.json', B.gameJson);
