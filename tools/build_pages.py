@@ -33,9 +33,51 @@ LABELS = {
     },
 }
 
+# 5言語（2026-12-04 追加）。ナビ・フッターの文言は TCG-T の各言語のページとそろえる
+_MORE = {
+    'zh': ('跳到正文', '主导航', '指南', '支持', '最后更新', '联系我们', '隐私政策', '删除账号', '更新信息'),
+    'ko': ('본문으로 건너뛰기', '주 메뉴', '가이드', '지원', '최종 업데이트', '문의', '개인정보 처리방침', '계정 삭제', '업데이트 정보'),
+    'es': ('Ir al contenido', 'Navegación principal', 'Guía', 'Soporte', 'Última actualización', 'Contacto', 'Política de privacidad', 'Eliminar tu cuenta', 'Novedades'),
+    'fr': ('Aller au contenu', 'Navigation principale', 'Guide', 'Assistance', 'Dernière mise à jour', 'Contact', 'Politique de confidentialité', 'Supprimer votre compte', 'Nouveautés'),
+    'pt': ('Pular para o conteúdo', 'Navegação principal', 'Guia', 'Suporte', 'Última atualização', 'Contato', 'Política de privacidade', 'Excluir sua conta', 'Novidades'),
+}
+for _l, (_skip, _nav, _guide, _support, _updated, _contact, _privacy, _delete, _updates) in _MORE.items():
+    LABELS[_l] = {
+        'skip': _skip, 'nav': _nav, 'guide': _guide, 'support': _support,
+        'updated': _updated, 'home': 'AIyabane', 'root': f'/{_l}/', 'top': f'/tcg-t/{_l}/', 'support_url': f'/tcg-t/support/{_l}/', 'guide_url': f'/tcg-t/guide/{_l}/',
+        'foot': [(f'/{_l}/', 'AIyabane'), (f'/tcg-t/support/{_l}/', _contact), (f'/privacy/{_l}/', _privacy),
+                 (f'/delete-account/{_l}/', _delete), (f'/tcg-t/updates/{_l}/', _updates)],
+    }
+
+# 言語の切り替え（ヘッダーの地球の印）。並びと表示名はサイトの他のページと同じ
+LANGS = ['ja', 'en', 'zh', 'ko', 'es', 'fr', 'pt']
+LANG_NAMES = {'ja': '日本語', 'en': 'English', 'zh': '中文', 'ko': '한국어', 'es': 'Español', 'fr': 'Français', 'pt': 'Português'}
+HTML_LANG = {'zh': 'zh-CN', 'pt': 'pt-BR'}
+GLOBE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
+
+
+def lang_url(base: str, lang: str) -> str:
+    return base if lang == 'ja' else f'{base}{lang}/'
+
+
+def lang_menu(base: str, cur: str, langs) -> str:
+    if len(langs) < 2:
+        return ''
+    items = ''.join(
+        f'<li><a href="{lang_url(base, l)}" hreflang="{l}" lang="{l}"' + (' aria-current="true"' if l == cur else '') + f'>{LANG_NAMES[l]}</a></li>'
+        for l in langs)
+    return f'<details class="langmenu"><summary aria-label="Language">{GLOBE}<span>{LANG_NAMES[cur]}</span></summary><ul>{items}</ul></details>'
+
+
+def alternates(base: str, langs) -> str:
+    if len(langs) < 2:
+        return ''
+    links = ''.join(f'<link rel="alternate" hreflang="{l}" href="https://aiyabane.com{lang_url(base, l)}">' for l in langs)
+    return links + f'<link rel="alternate" hreflang="x-default" href="https://aiyabane.com{lang_url(base, "en")}">'
+
 TEMPLATE = """<!doctype html>
-<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><meta name="description" content="{description}"><link rel="canonical" href="https://aiyabane.com/{path}"><link rel="icon" href="/tcg-t/assets/icon.png"><link rel="stylesheet" href="/tcg-t/assets/site.css"></head>
-<body><a class="skip" href="#main">{skip}</a><header class="top"><div class="wrap"><a class="brand" href="{top}"><img src="/tcg-t/assets/icon.png" width="40" height="40" alt=""><span>TCG-T<small>TCG TRAINING</small></span></a><nav aria-label="{nav}"><a href="{guide_url}">{guide}</a><a href="{support_url}">{support}</a></nav></div></header>
+<html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title><meta name="description" content="{description}"><link rel="canonical" href="https://aiyabane.com/{path}">{alternates}<link rel="icon" href="/tcg-t/assets/icon.png"><link rel="stylesheet" href="/tcg-t/assets/site.css"><script src="/tcg-t/assets/site.js" defer></script></head>
+<body><a class="skip" href="#main">{skip}</a><header class="top"><div class="wrap"><a class="brand" href="{top}"><img src="/tcg-t/assets/icon.png" width="40" height="40" alt=""><span>TCG-T<small>TCG TRAINING</small></span></a><nav aria-label="{nav}"><a href="{guide_url}">{guide}</a><a href="{support_url}">{support}</a>{langmenu}</nav></div></header>
 <main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="{root}">{home}</a><span>/</span><a href="{top}">TCG-T</a><span>/ {heading}</span></div><p class="eyebrow">{eyebrow}</p><h1>{heading}</h1><p class="description">{description}</p><div class="meta">{meta}</div></div></div>
 <div class="wrap legal-body"><article class="article">
 {body}
@@ -71,8 +113,13 @@ def build(src: pathlib.Path) -> pathlib.Path:
     if meta.get('alt'):
         meta_parts.append(f'<a href="{html.escape(meta["alt"])}">{html.escape(meta.get("altlabel", ""))}</a>')
     out_path = meta['out']
+    base = '/' + re.sub(r'(?:(?:en|zh|ko|es|fr|pt)/)?index\.html$', '', out_path)
+    stem = re.sub(r'-(?:en|zh|ko|es|fr|pt)$', '', src.stem)
+    langs = [l for l in LANGS if (src.parent / (stem + ('' if l == 'ja' else f'-{l}') + '.md')).exists()]
     page = TEMPLATE.format(
-        lang=lang,
+        lang=HTML_LANG.get(lang, lang),
+        alternates=alternates(base, langs),
+        langmenu=lang_menu(base, lang, langs),
         title=html.escape(meta['title']),
         description=html.escape(meta.get('description', '')),
         path=re.sub(r'index\.html$', '', out_path),

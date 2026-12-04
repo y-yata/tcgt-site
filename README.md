@@ -8,7 +8,8 @@
 |---|---|---|
 | `/` | `index.html` | 直接編集（AIyabane の入口・アプリ一覧・事業者情報） |
 | `…/en/`（日本語のページごと） | 各 `index.html` | 直接編集。英語版（2026-10-27〜28 追加）。下の「英語のページ」 |
-| `/privacy/`・`/privacy/en/`・`/tokushoho/`・`/delete-account/`・`/delete-account/en/` | 各 `index.html` | **原稿 `_src/*.md` を `python3 tools/build_pages.py` で組み立てる**。HTML を直接直さない |
+| `…/zh/`・`ko/`・`es/`・`fr/`・`pt/`（英語のページごと） | 各 `index.html` | 直接編集。英語版から訳した5言語（2026-12-04 追加）。下の「5言語のページ」 |
+| `/privacy/`・`/delete-account/`（と各言語の `en/`・`zh/`・`ko/`・`es/`・`fr/`・`pt/`）・`/tokushoho/` | 各 `index.html` | **原稿 `_src/*.md` を `python3 tools/build_pages.py` で組み立てる**。HTML を直接直さない |
 | `/tcg-t/…` | 各 `index.html` | 直接編集（下記） |
 
 - `/tcg-t/` 以下のページの共有用画像（OGP）は `tcg-t/assets/ogp.png`（1200×630。元は TCG-T の `assets/brand/tcgt-ogp-v1.svg`）。X 用に `twitter:card` を `summary_large_image` にしている。屋号のトップ（`/`）はアプリアイコンのまま
@@ -46,6 +47,17 @@
 - 英語のサポートはメールを主な窓口にしている（問い合わせフォームが日本語のため）
 - 検索・コピーの文言は `tcg-t/assets/site.js` が `<html lang>` を見て切り替える
 - 法律まわりの英語ページのヘッダー・フッターのリンク先は `tools/build_pages.py` の `LABELS['en']`
+
+## 5言語のページ（2026-12-04）
+
+- 英語のページがあるところには、`zh/`（簡体字）・`ko/`・`es/`・`fr/`・`pt/`（ブラジル）の訳もある（AIyabane のトップ・TCG-T の紹介・ガイド12ページ・サポート・更新情報・プライバシーポリシー・アカウントの削除）。特商法だけは日本語のまま
+- 訳は英語版から Claude が作った（レビューはまだ）。アプリの画面の名前は、アプリの各言語の文言（TCG-T の `src/i18n/locales/`）にそろえた。言葉づかいは ko 합니다체・es tú・fr vous・pt você
+- 画像は英語のもの（`tcg-t/assets/en/`）を使う。トップの動き（`motion.js`）も日本語以外は英語の画面を流す
+- `<html lang>` は `zh-CN`・`pt-BR`、それ以外は2文字。ストアのリンクの `hl=` と問い合わせの `?lang=` も各言語にしてある
+- **言語の切り替えはヘッダーの地球の印**（`<details class="langmenu">`。ページの日本語・英語にも入れた）。`hreflang` は7言語と `x-default`（英語）
+- **英語のページを直したら、5言語のページも同じところを直す**（訳を作り直す仕組みは残していない。HTML を直接直す）
+- 法律まわりは原稿 `_src/privacy-<言語>.md`・`delete-account-<言語>.md`。訳のページの頭に「英語版が優先する」と書き、メタの欄から英語版へリンクする。ヘッダー・フッターの文言は `tools/build_pages.py` の `_MORE`
+- 検索の件数・コピーの文言は `tcg-t/assets/site.js` の `texts`（7言語）
 
 ## 公開日に直したところ（2026-10-31）
 

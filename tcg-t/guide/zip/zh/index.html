@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>制作自己的卡牌 ZIP。 | TCG-T</title><meta name="description" content="了解每个文件的作用，把图片和卡牌信息打包，并确认导入结果。"><link rel="canonical" href="https://aiyabane.com/tcg-t/guide/zip/zh/"><link rel="alternate" hreflang="ja" href="https://aiyabane.com/tcg-t/guide/zip/"><link rel="alternate" hreflang="en" href="https://aiyabane.com/tcg-t/guide/zip/en/"><link rel="alternate" hreflang="zh" href="https://aiyabane.com/tcg-t/guide/zip/zh/"><link rel="alternate" hreflang="ko" href="https://aiyabane.com/tcg-t/guide/zip/ko/"><link rel="alternate" hreflang="es" href="https://aiyabane.com/tcg-t/guide/zip/es/"><link rel="alternate" hreflang="fr" href="https://aiyabane.com/tcg-t/guide/zip/fr/"><link rel="alternate" hreflang="pt" href="https://aiyabane.com/tcg-t/guide/zip/pt/"><link rel="alternate" hreflang="x-default" href="https://aiyabane.com/tcg-t/guide/zip/en/"><meta property="og:type" content="website"><meta property="og:title" content="制作自己的卡牌 ZIP。 | TCG-T"><meta property="og:description" content="了解每个文件的作用，把图片和卡牌信息打包，并确认导入结果。"><meta property="og:url" content="https://aiyabane.com/tcg-t/guide/zip/zh/"><meta property="og:image" content="https://aiyabane.com/tcg-t/assets/ogp.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="TCG-T。显示单人试玩盘面的手机。"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/tcg-t/assets/icon.png"><link rel="stylesheet" href="/tcg-t/assets/site.css"><link rel="stylesheet" href="/tcg-t/assets/inline-icons.css"><script src="/tcg-t/assets/site.js" defer></script></head>
+<body><a class="skip" href="#main">跳到正文</a><header class="top"><div class="wrap"><a class="brand" href="/tcg-t/zh/"><img src="/tcg-t/assets/icon.png" width="40" height="40" alt=""><span>TCG-T<small>TCG TRAINING</small></span></a><nav aria-label="主导航"><a href="/tcg-t/guide/zh/" aria-current="page">指南</a><a href="/tcg-t/support/zh/">支持</a><details class="langmenu"><summary aria-label="Language"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>中文</span></summary><ul><li><a href="/tcg-t/guide/zip/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/tcg-t/guide/zip/en/" hreflang="en" lang="en">English</a></li><li><a href="/tcg-t/guide/zip/zh/" hreflang="zh" lang="zh" aria-current="true">中文</a></li><li><a href="/tcg-t/guide/zip/ko/" hreflang="ko" lang="ko">한국어</a></li><li><a href="/tcg-t/guide/zip/es/" hreflang="es" lang="es">Español</a></li><li><a href="/tcg-t/guide/zip/fr/" hreflang="fr" lang="fr">Français</a></li><li><a href="/tcg-t/guide/zip/pt/" hreflang="pt" lang="pt">Português</a></li></ul></details></nav></div></header>
+<main id="main"><div class="page-head"><div class="wrap"><div class="breadcrumb"><a href="/tcg-t/zh/">TCG-T</a><span>/</span><a href="/tcg-t/guide/zh/">指南</a><span>/ 进阶</span></div><p class="eyebrow">ADVANCED</p><h1>制作自己的卡牌 ZIP。</h1><p class="description">了解每个文件的作用，把图片和卡牌信息打包，并确认导入结果。</p><div class="meta">更新：2026年10月24日 · 画面：iOS 版 1.0.0 的开发版本<br>实际显示可能因设备、系统和游戏设置而不同。</div></div></div><div class="wrap doc-layout"><aside class="toc" aria-label="本页内容"><div class="toc-label">本页内容</div><a href="#structure">1. ZIP 的结构</a><a href="#game">2. 创建 game.json</a><a href="#cards">3. 创建卡牌 JSON</a><a href="#images">4. 对齐图片路径</a><a href="#compress">5. 压缩成 ZIP</a><a href="#verify">6. 导入应用并确认</a><a href="#scale">7. 增加卡牌或借助 AI</a><a href="#errors">无法读取时</a><a class="back" href="/tcg-t/guide/zh/">← 返回指南</a></aside><article class="article"><div class="note">画面使用的是演示卡牌。<strong>实际使用的是你自己的卡牌图片或收到的卡牌 ZIP。</strong>请随时替换成你自己的游戏名、卡名和张数。不需要演示数据。</div><section id="structure"><h2>1. ZIP 的结构</h2><p>卡牌 ZIP 打包了游戏名称和属性定义、卡牌信息以及图片。如果只是想使用别人的 ZIP，请看<a href="/tcg-t/guide/start/zh/#zip">入门中的导入步骤</a>。</p><div class="code"><button type="button" class="copy" data-copy aria-live="polite">复制</button><pre><code>my-cards/
+├── game.json
+├── cards/
+│   └── cards.json
+└── images/
+    ├── DMO-R05.jpg
+    ├── DMO-R12.jpg
+    └── DMO-R12_p1.jpg</code></pre></div><div class="note">下面的卡名和图片名是演示示例。请替换成你自己的信息和图片。这个 ZIP 不包含版面、快捷操作和完成的卡组。</div></section><section id="game"><h2>2. 创建 game.json</h2><p>以 UTF-8 文本保存。注意扩展名不要变成 .json.txt。format 和 version 保持示例不变；name 和属性按你的游戏设置。</p><div class="code"><button type="button" class="copy" data-copy aria-live="polite">复制</button><pre><code>{
+  &quot;format&quot;: &quot;tcgt-cards&quot;,
+  &quot;version&quot;: 1,
+  &quot;game&quot;: {
+    &quot;name&quot;: &quot;Demo Card Game&quot;,
+    &quot;fields&quot;: [
+      { &quot;key&quot;: &quot;color&quot;, &quot;label&quot;: &quot;Color&quot;, &quot;type&quot;: &quot;select&quot;, &quot;options&quot;: [&quot;Red&quot;, &quot;Blue&quot;, &quot;Green&quot;, &quot;Yellow&quot;] },
+      { &quot;key&quot;: &quot;kind&quot;, &quot;label&quot;: &quot;Type&quot;, &quot;type&quot;: &quot;select&quot;, &quot;options&quot;: [&quot;Unit&quot;, &quot;Spell&quot;, &quot;Field&quot;] },
+      { &quot;key&quot;: &quot;cost&quot;, &quot;label&quot;: &quot;Cost&quot;, &quot;type&quot;: &quot;number&quot; },
+      { &quot;key&quot;: &quot;power&quot;, &quot;label&quot;: &quot;Power&quot;, &quot;type&quot;: &quot;number&quot; }
+    ]
+  }
+}</code></pre></div><p>key 是属性的标识，label 是显示名称。select 的选项写在 options 中。不要把编号或卡名加进 fields。</p></section><section id="cards"><h2>3. 创建卡牌 JSON</h2><p>把卡牌数组保存在 cards/cards.json 中。code 和 name 为必填。images 的第一项是主图，之后的是异画。</p><div class="code"><button type="button" class="copy" data-copy aria-live="polite">复制</button><pre><code>[
+  {
+    &quot;code&quot;: &quot;DMO-R05&quot;,
+    &quot;name&quot;: &quot;Hearthtail Cub&quot;,
+    &quot;attributes&quot;: { &quot;color&quot;: &quot;Red&quot;, &quot;kind&quot;: &quot;Unit&quot;, &quot;cost&quot;: 1, &quot;power&quot;: 1000 },
+    &quot;images&quot;: [&quot;images/DMO-R05.jpg&quot;]
+  },
+  {
+    &quot;code&quot;: &quot;DMO-R12&quot;,
+    &quot;name&quot;: &quot;Moltencrown Beast&quot;,
+    &quot;attributes&quot;: { &quot;color&quot;: &quot;Red&quot;, &quot;kind&quot;: &quot;Unit&quot;, &quot;cost&quot;: 6, &quot;power&quot;: 9000 },
+    &quot;images&quot;: [&quot;images/DMO-R12.jpg&quot;, &quot;images/DMO-R12_p1.jpg&quot;]
+  }
+]</code></pre></div><div class="table-wrap"><table><thead><tr><th scope="col">属性类型</th><th scope="col">值的示例</th></tr></thead><tbody><tr><td>text</td><td><code>"Card text"</code></td></tr><tr><td>number</td><td><code>1000</code></td></tr><tr><td>select</td><td><code>"Red"</code></td></tr><tr><td>multiselect</td><td><code>["Red", "Blue"]</code></td></tr><tr><td>boolean</td><td><code>true</code></td></tr></tbody></table></div><div class="note">演示中的 color 是 select，所以是字符串。如果设计为多选，请用数组。要在卡组中放 3 张，不需要把卡写 3 次；张数在组卡组时设置。</div></section><section id="images"><h2>4. 对齐图片路径</h2><ul><li>把图片保存在 images/ 中。不要写图片的 URL。</li><li>文件名只用 ASCII 字母、数字和 - _ . 最容易处理。</li><li>路径是相对于 ZIP 内部的。不要以 / 或 ./ 开头，也不要用 .. 返回上一级。</li><li>大小写和扩展名要完全一致。</li><li>没有准备的异画图片，请删除它的路径。</li></ul><p>编号相同的卡会被视为同一张卡。把不同的卡图放在同一张卡的 images 中更便于管理。</p></section><section id="compress"><h2>5. 压缩成 ZIP</h2><p>把 game.json、cards/ 和 images/ 放在同一个文件夹中，然后把这个文件夹压缩为 ZIP 格式。读取时会去掉外层的一级文件夹，但不要包好几层。</p><div class="note">不支持带密码的 ZIP 和 ZIP64。请控制在 4 GB 和 65,535 个文件以内，并先用少量卡牌测试。</div><h3>使用 Python</h3><p>如果有 Python 3，把下面的内容保存为 my-cards 旁边的 make_zip.py，然后运行 <code>python3 make_zip.py</code>。它不会覆盖已有的 ZIP。</p><div class="code"><button type="button" class="copy" data-copy aria-live="polite">复制</button><pre><code>from pathlib import Path
+import json
+import zipfile
+
+source = Path(__file__).resolve().parent / &quot;my-cards&quot;
+output = source.parent / &quot;my-cards.zip&quot;
+assert (source / &quot;game.json&quot;).is_file(), &quot;game.json is missing&quot;
+assert list((source / &quot;cards&quot;).glob(&quot;*.json&quot;)), &quot;No card JSON found&quot;
+files = sorted(p for p in source.rglob(&quot;*&quot;) if p.is_file())
+assert len(files) &lt; 65535, &quot;Too many files&quot;
+for path in [source / &quot;game.json&quot;, *sorted((source / &quot;cards&quot;).glob(&quot;*.json&quot;))]:
+    json.loads(path.read_text(encoding=&quot;utf-8&quot;))
+with zipfile.ZipFile(output, &quot;x&quot;, compression=zipfile.ZIP_STORED,
+                     allowZip64=False) as archive:
+    for path in files:
+        archive.write(path, path.relative_to(source).as_posix())
+print(output)</code></pre></div></section><section id="verify"><h2>6. 导入应用并确认</h2><ol><li>把 ZIP 保存到设备或可以打开的云端位置。</li><li>在卡牌列表中用「＋ 添加」→「选择 ZIP」打开。在 Android 上，也可以用「选择文件夹（已解压的 ZIP）」选择解压后的文件夹（不能直接选择“下载”文件夹本身，请选择其中的文件夹）。</li><li>确认卡牌和图片的数量以及警告。这个示例中有 2 张卡和 3 张图片。</li><li>检查并保存草稿，然后确认名称、编号、属性和异画。</li></ol><p>先导入到一个新的测试游戏，就可以在不影响现有卡牌的情况下确认。作为新游戏导入时，请另外设置用于对战的版面和卡组。</p></section><section id="scale"><h2>7. 增加卡牌或借助 AI</h2><p>可以把卡牌分成多个文件，例如 cards/set1.json 和 cards/set2.json。每个文件都是一个卡牌数组。</p><p>把应用中「复制给 AI 的规格」得到的规格，连同你的卡牌信息和实际存在的图片文件名列表一起交给 AI。请让它列出缺少的信息而不是猜测；卡牌较多时，请它提供生成脚本和运行步骤。先用几张卡确认导入，再继续增加。</p><p>也可以用卡牌列表中的「导出」，从已登记的卡牌制作同样格式的 ZIP。没有编号的卡会要求你确认编号方式。</p></section><section id="errors"><h2>无法读取时</h2><div class="table-wrap"><table><thead><tr><th scope="col">问题</th><th scope="col">要确认的事项</th></tr></thead><tbody><tr><td>找不到 game.json</td><td>文件夹层级、文件名、扩展名</td></tr><tr><td>无法读取 JSON</td><td>逗号、引号、括号、UTF-8</td></tr><tr><td>找不到图片</td><td>实际的文件和相对路径、大小写</td></tr><tr><td>属性为空</td><td>key、值的类型、与 options 是否一致</td></tr><tr><td>卡牌比预期少</td><td>是否有卡因编号相同被合并</td></tr><tr><td>重新导入后没有新增</td><td>编号相同且卡图相同的卡会被跳过</td></tr></tbody></table></div></section><div class="next"><span>下一篇</span><a href="/tcg-t/guide/deck/zh/">用你的卡牌组卡组 →</a></div></article></div></main>
+<footer><div class="wrap"><div><strong>TCG-T / TCG Training</strong><br>© AIyabane</div><div class="foot-links"><a href="/zh/">AIyabane</a><a href="/tcg-t/support/zh/">联系我们</a><a href="/privacy/zh/">隐私政策</a><a href="/delete-account/zh/">删除账号</a><a href="/tcg-t/updates/zh/">更新信息</a></div></div></footer></body></html>

@@ -8,7 +8,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const A = '/tcg-t/assets/motion/';
-  const en = document.documentElement.lang === 'en'; // 英語のページでは英語版の画面を流す
+  const en = !document.documentElement.lang.startsWith('ja'); // 日本語以外のページでは英語版の画面を流す
   document.documentElement.classList.add('motion');
 
   /* ---- 背景の列 ---- */
@@ -132,3 +132,5 @@
     });
   });
 })();
+// 言語のメニューは、外を押したら閉じる
+document.addEventListener('click', e => { document.querySelectorAll('details.langmenu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });

@@ -1,8 +1,15 @@
 document.documentElement.classList.add('js');
-const en = document.documentElement.lang === 'en';
-const text = en
-  ? { found: n => `${n} guide${n === 1 ? '' : 's'} found`, copied: 'Copied', selectToCopy: 'Select the text to copy', copy: 'Copy' }
-  : { found: n => `${n}件のガイドが見つかりました`, copied: 'コピーしました', selectToCopy: '選択してコピーしてください', copy: 'コピー' };
+const lang = (document.documentElement.lang || 'ja').slice(0, 2);
+const texts = {
+  ja: { found: n => `${n}件のガイドが見つかりました`, copied: 'コピーしました', selectToCopy: '選択してコピーしてください', copy: 'コピー' },
+  en: { found: n => `${n} guide${n === 1 ? '' : 's'} found`, copied: 'Copied', selectToCopy: 'Select the text to copy', copy: 'Copy' },
+  zh: { found: n => `找到 ${n} 篇指南`, copied: '已复制', selectToCopy: '请选中文字后复制', copy: '复制' },
+  ko: { found: n => `가이드 ${n}개를 찾았습니다`, copied: '복사했습니다', selectToCopy: '텍스트를 선택해서 복사해 주세요', copy: '복사' },
+  es: { found: n => `${n} guía${n === 1 ? '' : 's'} encontrada${n === 1 ? '' : 's'}`, copied: 'Copiado', selectToCopy: 'Selecciona el texto para copiarlo', copy: 'Copiar' },
+  fr: { found: n => `${n} guide${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}`, copied: 'Copié', selectToCopy: 'Sélectionnez le texte pour le copier', copy: 'Copier' },
+  pt: { found: n => `${n} guia${n === 1 ? '' : 's'} encontrado${n === 1 ? '' : 's'}`, copied: 'Copiado', selectToCopy: 'Selecione o texto para copiar', copy: 'Copiar' },
+};
+const text = texts[lang] || texts.en;
 const search = document.querySelector('#guide-search');
 if (search) {
   const cards = [...document.querySelectorAll('[data-search]')];
@@ -44,3 +51,5 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-90px 0px -65% 0px' });
   document.querySelectorAll('.article section[id]').forEach(section => observer.observe(section));
 }
+// 言語のメニューは、外を押したら閉じる
+document.addEventListener('click', e => { document.querySelectorAll('details.langmenu[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
