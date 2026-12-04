@@ -1,14 +1,27 @@
-:root { color-scheme: light; --bg:#fdf8ee; --panel:#ffffff; --text:#2c2733; --sub:#6b6372; --line:#e8dcc8; --accent:#d9482b; --on-accent:#ffffff; --link:#b93a20; --warn:#9a5b00; }
+/* 色の土台は AIyabane のサイト（tcgt-site の tcg-t/assets/site.css）と同じ: 和紙の地・墨の文字・藍のリンク。
+   ことふだの差し色だけが朱（押す所の主役）。決まりは web/card-maker/README.md「見た目の決まり」 */
+:root { color-scheme: light; --bg:#fbf8f1; --panel:#ffffff; --text:#23262f; --sub:#5f6675; --line:#e4dccb; --paper:#f4efe4; --wash:#fbe9df;
+  --accent:#c23a1c; --accent-deep:#a53016; --on-accent:#ffffff; --link:#3257ad; --focus:#d9952a; --warn:#8a5200; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin:0; background:linear-gradient(180deg, #fff3d6 0, rgba(255,243,214,0) 260px) no-repeat, var(--bg); color:var(--text); line-height:1.7; min-height:100vh;
-  font-family:"Hiragino Sans","Noto Sans JP",Meiryo,system-ui,sans-serif; }
+body { margin:0; background:linear-gradient(180deg, var(--wash) 0, rgba(251,233,223,0) 240px) no-repeat, var(--bg); color:var(--text); line-height:1.7; min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif; }
 a { color: var(--link); }
 header, main, footer { max-width: 680px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding-top:14px; padding-bottom:6px; font-size:14px; }
-header .brand { color:var(--text); font-weight:800; text-decoration:none; }
+header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 10px; padding-top:6px; padding-bottom:2px; font-size:14px; }
+header a { display:inline-flex; align-items:center; min-height:44px; }
+header .brand { color:var(--text); font-weight:800; text-decoration:none; font-size:16px; letter-spacing:.02em; }
+header::before { content:''; order:0; flex-basis:100%; }
+header .maker { order:-2; flex:1; font-size:12px; color:var(--sub); text-decoration:none; letter-spacing:.04em; }
+header nav { order:-1; }
+header .brand, header .mission-chip { order:1; }
+header .brand { margin-top:-6px; }
+header .maker:hover { color:var(--link); }
+header nav a { color:var(--text); text-decoration:none; font-weight:650; }
+header nav a:hover, header nav a[aria-current="page"] { color:var(--link); }
 header nav { display:flex; gap:16px; }
-footer { color:var(--sub); font-size:12px; padding-top:24px; padding-bottom:32px; border-top:1px solid var(--line); }
+footer { color:var(--sub); font-size:12px; padding-top:24px; padding-bottom:32px; margin-top:32px; border-top:1px solid var(--line); }
+footer a { display:inline-block; padding:12px 0; }
 h1 { font-size:21px; line-height:1.45; margin:14px 0 4px; }
 h2 { font-size:17px; margin:28px 0 8px; }
 h3 { font-size:15px; margin:20px 0 6px; }
@@ -19,10 +32,12 @@ h3 { font-size:15px; margin:20px 0 6px; }
 .entry { display:flex; gap:8px; }
 .entry input { flex:1; min-width:0; font:inherit; font-size:18px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--text); }
 button, .button { font:inherit; font-size:14px; display:inline-block; text-align:center; text-decoration:none; cursor:pointer;
-  border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:10px; padding:10px 14px; }
-button.primary, .button.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:800; box-shadow:0 3px 10px rgba(217,72,43,.28); }
+  border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:12px; padding:10px 14px; min-height:44px; transition:background .15s, border-color .15s; }
+button:hover:not(:disabled), .button:hover { border-color:var(--link); }
+button.primary, .button.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:800; box-shadow:0 3px 10px rgba(194,58,28,.22); }
+button.primary:hover:not(:disabled), .button.primary:hover { background:var(--accent-deep); border-color:var(--accent-deep); }
 button:disabled { opacity:.5; cursor:default; }
-:focus-visible { outline: 2px solid #1d72d8; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .wide { display:block; width:100%; }
 .entry button { padding-left:22px; padding-right:22px; font-size:16px; }
 .actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
@@ -56,18 +71,19 @@ button:disabled { opacity:.5; cursor:default; }
 
 /* タブ */
 .tabs { max-width:680px; margin:0 auto; padding:0 8px; display:grid; grid-template-columns:repeat(5, 1fr); position:sticky; top:0; z-index:10; background:var(--bg); border-bottom:1px solid var(--line); }
-.tabs a { text-align:center; text-decoration:none; color:var(--sub); font-size:14px; padding:10px 0 8px; border-bottom:3px solid transparent; }
+.tabs a { display:flex; align-items:center; justify-content:center; min-height:46px; text-decoration:none; color:var(--sub); font-size:14px; border-bottom:3px solid transparent; }
 .tabs a[aria-current="page"] { color:var(--text); font-weight:800; border-bottom-color:var(--accent); }
 .center { text-align:center; }
 .big-note { text-align:center; font-weight:800; margin:6px 0; }
-.check { display:flex; gap:6px; justify-content:center; align-items:center; font-size:13px; color:var(--sub); margin-top:8px; }
+.check { display:flex; gap:8px; justify-content:center; align-items:center; min-height:44px; font-size:13px; color:var(--sub); margin-top:4px; cursor:pointer; }
+.check input { width:20px; height:20px; accent-color:var(--accent); }
 .devonly { display:block; margin:10px auto 0; font-size:12px; opacity:.7; border-style:dashed; }
 button.danger { color:#b3261e; }
 
 /* カードを並べる */
 .grid5 { list-style:none; margin:0 0 14px; padding:0; display:grid; grid-template-columns:repeat(5, 1fr); gap:12px 8px; }
 .grid5 li { display:flex; flex-direction:column; gap:4px; min-width:0; position:relative; }
-.grid5 .nm { font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.grid5 .nm { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 @media (max-width: 520px) { .grid5 { grid-template-columns:repeat(3, 1fr); } }
 .thumb { display:block; padding:0; border:0; background:var(--panel); border-radius:4.5% / 3.2%; overflow:hidden; aspect-ratio:630 / 880; width:100%; }
 .thumb[data-r="SSR"] { box-shadow:0 0 10px rgba(60,140,255,.75); }
@@ -75,18 +91,18 @@ button.danger { color:#b3261e; }
 .new { position:absolute; top:-6px; right:-4px; background:#e5484d; color:#fff; font-size:10px; font-weight:800; border-radius:99px; padding:1px 6px; }
 .filters { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; margin:8px 0 14px; }
 .filters input { grid-column:1 / -1; }
-input[type="search"], select, textarea, #deck-name { font:inherit; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px; min-width:0; }
-select { font-size:13px; }
+input[type="search"], select, textarea, #deck-name { font:inherit; font-size:16px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:8px; min-width:0; min-height:44px; }
+select { font-size:14px; }
 textarea { width:100%; font-size:13px; margin:6px 0; word-break:break-all; }
 #deck-name { width:100%; font-weight:800; }
 summary { cursor:pointer; font-weight:700; }
 .filebtn input { position:absolute; width:1px; height:1px; opacity:0; }
-.filebtn:focus-within { outline:2px solid #1d72d8; }
+.filebtn:focus-within { outline:3px solid var(--focus); }
 
 /* ミッション */
-.mission-chip { display:inline-flex; align-items:center; gap:4px; text-decoration:none; color:#6d4c00; font-size:12px; background:linear-gradient(100deg, #ffe9a8, #fff6d6 45%, #f6d26b); border:1px solid #e3bd55; border-radius:99px; padding:0 10px; margin-left:auto; }
+.mission-chip { display:inline-flex; align-items:center; gap:4px; text-decoration:none; color:#6d4c00; font-size:12px; background:linear-gradient(100deg, #ffe9a8, #fff6d6 45%, #f6d26b); border:1px solid #e3bd55; border-radius:99px; padding:0 10px; margin-left:auto; min-height:36px; }
 .mission-chip span { border-left:1px solid #d9b34c; padding-left:6px; margin-left:2px; }
-.mission-chip i { font-style:normal; font-size:11px; font-weight:800; color:#fff; background:#d9482b; border-radius:99px; min-width:18px; text-align:center; line-height:18px; }
+.mission-chip i { font-style:normal; font-size:11px; font-weight:800; color:#fff; background:var(--accent); border-radius:99px; min-width:18px; text-align:center; line-height:18px; }
 .missions { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
 .missions li { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:14px; }
 .missions li.ready { border-color:#e3a100; box-shadow:0 0 10px rgba(227,161,0,.4); }
@@ -117,7 +133,7 @@ summary { cursor:pointer; font-weight:700; }
 /* 10連 */
 .switch { display:flex; max-width:320px; margin:8px auto 14px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
 .switch button { flex:1; border:0; border-radius:0; background:transparent; color:var(--sub); }
-.switch button[aria-pressed="true"] { background:var(--accent); color:var(--on-accent); font-weight:800; }
+.switch button[aria-pressed="true"] { background:var(--text); color:#fff; font-weight:800; }
 .packbox > .mode-off { display:none !important; }
 .affix { border:1px solid var(--line); border-radius:12px; padding:6px 10px 10px; margin:0 0 10px; display:grid; grid-template-columns:1fr 1fr; gap:8px; background:var(--panel); }
 .affix legend { font-size:12px; color:var(--sub); padding:0 4px; }
@@ -204,7 +220,7 @@ body.in-battle footer, body.in-battle header { display:none; }
 .bar { display:flex; align-items:center; justify-content:flex-end; gap:4px 8px; font-size:13px; padding:5px 0; flex-wrap:wrap; }
 .bar .who { font-weight:800; }
 /* 名前や山札の数は左、ライフとリソースは右。折り返しても右にそろう */
-.bar small { color:var(--sub); font-size:11px; margin-right:auto; }
+.bar small { color:var(--sub); font-size:12px; margin-right:auto; }
 .res-dots { color:var(--accent); letter-spacing:2px; font-size:14px; }
 .field-row { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; padding:6px 0; max-width:460px; margin:0 auto; }
 .field-row.foe { background:rgba(217,72,43,.07); border-radius:8px; }
@@ -330,7 +346,7 @@ th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertica
 @media (prefers-reduced-motion: reduce) { .pip, .life > b, .gem { animation:none !important; } }
 /* 相手の手札（裏向きのカードを扇の形に並べ、枚数を添える） */
 .foe-row { display:flex; align-items:center; justify-content:center; gap:4px 10px; flex-wrap:wrap; margin:0 0 4px; }
-.foe-row small { color:var(--sub); font-size:11px; white-space:nowrap; }
+.foe-row small { color:var(--sub); font-size:12px; white-space:nowrap; }
 .foe-hand { display:flex; align-items:center; justify-content:center; gap:10px; height:46px; }
 .fan { display:flex; align-items:flex-start; padding:0 6px; }
 .fan:empty { display:none; }
@@ -384,3 +400,6 @@ button.trashbtn { font:inherit; color:var(--accent); background:none; border:0; 
 .ranking td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; }
 .ranking td:nth-child(3), .ranking td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
 .ranking tr.mine td { font-weight: 700; background: var(--paper2, rgba(0,0,0,.05)); }
+
+/* 押す所は高さ 44px 以上が基本。盤面の上の小さな部品（カード・±・細い帯）は、盤面の寸法を優先して外す */
+.stepper button, button.tiny, .midline button, button.trashbtn, button.thumb, button.unit, button.handcard, button.choice, .deckhead button { min-height:0; }
