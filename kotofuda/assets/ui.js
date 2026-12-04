@@ -119,6 +119,46 @@
   }
 
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /**
+   * カーソル（指）に合わせて立体的に傾ける（試し・2026-12-04）。
+   * target に --rx・--ry（-1〜1）と --gx・--gy（光の位置 %）を書く。見た目は CSS の .tilt が決める。
+   * 動きを減らす設定の人には何もしない。戻り値は外す関数。
+   */
+  function tilt(target) {
+    if (reducedMotion() || !target) return () => {};
+    target.classList.add('tilt');
+    let rx = 0, ry = 0, wx = 0, wy = 0, gx = 50, gy = 30, frame = 0;
+    const tick = () => {
+      frame = 0;
+      rx += (wx - rx) * 0.14; ry += (wy - ry) * 0.14;
+      target.style.setProperty('--rx', rx.toFixed(3));
+      target.style.setProperty('--ry', ry.toFixed(3));
+      target.style.setProperty('--gx', gx.toFixed(1) + '%');
+      target.style.setProperty('--gy', gy.toFixed(1) + '%');
+      if (Math.abs(wx - rx) > 0.002 || Math.abs(wy - ry) > 0.002) frame = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!frame) frame = requestAnimationFrame(tick); };
+    const move = e => {
+      const r = target.getBoundingClientRect();
+      if (!r.width) return;
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      wx = Math.max(-1, Math.min(1, x * 2 - 1)); wy = Math.max(-1, Math.min(1, y * 2 - 1));
+      gx = x * 100; gy = y * 100;
+      target.classList.add('tilting');
+      kick();
+    };
+    const leave = () => { wx = 0; wy = 0; target.classList.remove('tilting'); kick(); };
+    target.addEventListener('pointermove', move);
+    target.addEventListener('pointerdown', move);
+    target.addEventListener('pointerleave', leave);
+    target.addEventListener('pointercancel', leave);
+    return () => {
+      target.removeEventListener('pointermove', move); target.removeEventListener('pointerdown', move);
+      target.removeEventListener('pointerleave', leave); target.removeEventListener('pointercancel', leave);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   /* ── タブ。URL の # の後ろで切り替える ── */
@@ -133,6 +173,7 @@
     const next = views[name] ? name : 'create';
     if (currentName && currentName !== next && views[currentName].leave) views[currentName].leave();
     currentName = next;
+    document.body.dataset.view = next;   // 画面ごとの見た目（背景のカードなど）を CSS で切り替える
     for (const section of document.querySelectorAll('[data-view]')) section.hidden = section.dataset.view !== next;
     for (const a of document.querySelectorAll('.tabs a')) {
       if (a.dataset.tab === next) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -143,5 +184,5 @@
   function start() { window.addEventListener('hashchange', route); route(); }
   const current = () => currentName;
 
-  window.UI = { hosted, $, el, button, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, wait, register, start, current };
+  window.UI = { hosted, $, el, button, describe, lookRarity, fullCanvas, thumb, paintThumb, modal, cardView, shareButtons, download, reducedMotion, tilt, wait, register, start, current };
 })();

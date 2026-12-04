@@ -458,3 +458,180 @@ button.trashbtn.stat::after { content:' ›'; color:var(--sub); }
 #my-bar .who { margin-right:auto; }
 #my-bar small { order:2; }
 #my-bar .res-dots { order:3; }
+
+/* 「じぶん」の画面（docs/kotofuda-plan.md §14）。入口は上の段の丸いボタン */
+.me-chip { order:-1; display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px 0 4px; margin-left:12px;
+  border:1px solid var(--line); border-radius:99px; background:var(--panel); color:var(--text); text-decoration:none; font-size:12px; font-weight:700; position:relative; }
+header .me-chip { min-height:36px; }
+.me-chip:hover { border-color:var(--link); }
+.me-chip .face, .mehead .face { border-radius:50%; display:grid; place-items:center; background:var(--wash); color:var(--accent-deep); font-weight:800; }
+.me-chip .face { width:28px; height:28px; font-size:13px; }
+.me-chip .warndot { position:absolute; top:0; right:0; width:10px; height:10px; border-radius:50%; background:var(--accent); border:2px solid var(--bg); }
+@media (max-width: 480px) { .me-chip { padding:0 4px; margin-left:10px; } .me-chip > span:not(.face) { display:none; } }
+.mehead { display:flex; align-items:center; gap:12px; margin:14px 0 6px; }
+.mehead .face { width:52px; height:52px; font-size:22px; flex:none; }
+.mehead h1 { margin:0; font-size:20px; overflow-wrap:anywhere; }
+.mehead .small { margin:0; }
+.tiles { display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin:12px 0; }
+.tile { display:block; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 4px; text-align:center; text-decoration:none; color:var(--text); }
+.tile:hover { border-color:var(--link); }
+.tile b { display:block; font-size:20px; line-height:1.2; font-variant-numeric:tabular-nums; }
+.tile span { font-size:11px; color:var(--sub); }
+.tile.gold b { color:#8a6100; }
+.boxhead { display:flex; justify-content:space-between; align-items:baseline; font-size:13px; }
+.rarebar { display:flex; height:12px; border-radius:99px; overflow:hidden; border:1px solid var(--line); margin:8px 0 4px; background:var(--paper); }
+.rarebar i { display:block; }
+.rarelegend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--sub); margin:0; }
+.rarelegend em { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.mesec { margin-top:24px; }
+.mesec > h2 { font-size:15px; margin:0 0 6px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.linkish { border:0; background:none; padding:0 4px; min-height:44px; color:var(--link); font-size:12px; font-weight:400; text-decoration:underline; }
+.backupwarn { background:#fff4e0; border:1px solid #f0cf94; color:#6b4300; border-radius:12px; padding:10px 12px; font-size:13px; margin:8px 0 0; }
+.setrow { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; font-size:14px; cursor:pointer; }
+.setrow + .setrow { border-top:1px solid var(--line); }
+.setrow .small { margin:0; }
+.toggle { position:relative; width:48px; height:28px; flex:none; margin-left:auto; }
+.setrow > span:first-child { flex:1; min-width:0; }
+.toggle input { position:absolute; inset:0; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.toggle span { position:absolute; inset:0; border-radius:99px; background:#cfc7b6; pointer-events:none; transition:background .15s; }
+.toggle span::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .15s; }
+.toggle input:checked + span { background:var(--accent); }
+.toggle input:checked + span::after { transform:translateX(20px); }
+.toggle input:focus-visible + span { outline:3px solid var(--focus); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) { .toggle span, .toggle span::after { transition:none; } }
+
+/* 「じぶん」の上の飾り（試し・2026-12-04）。持っているカードを扇に広げて、下を地の色へぼかす */
+.mebanner { position:relative; z-index:0; isolation:isolate; height:160px; margin:8px -16px -36px; overflow:hidden; pointer-events:none; }
+.mebanner::after { content:''; position:absolute; inset:0; z-index:20;
+  background:linear-gradient(180deg, rgba(251,248,241,0) 35%, rgba(251,248,241,.8) 78%, var(--bg) 100%); }
+.mebanner.sample .fan { opacity:.45; filter:saturate(.7); }
+.fan { position:absolute; left:50%; top:14px; width:0; height:100%; }
+.fancard { position:absolute; left:-46px; top:0; width:92px; aspect-ratio:630 / 880; border-radius:4.5% / 3.2%; overflow:hidden;
+  transform-origin:50% 140%; transform:translateX(calc(var(--off) * var(--gap, 62px))) rotate(calc(var(--off) * 9deg)) translateY(calc(var(--off) * var(--off) * 3px));
+  box-shadow:0 6px 16px rgba(60,40,10,.28); animation:fanin .6s ease-out both; animation-delay:calc((var(--off) + 2) * 60ms); }
+.fancard canvas { display:block; width:100%; height:100%; }
+.fancard[data-r="SSR"] { box-shadow:0 0 14px rgba(60,140,255,.75); }
+.fancard[data-r="UR"] { box-shadow:0 0 16px #f5a300, 0 0 30px rgba(255,140,0,.45); }
+@keyframes fanin { from { opacity:0; transform:translateY(24px) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .fancard { animation:none; } }
+.mebanner + .mehead { position:relative; z-index:1; }
+@media (min-width: 600px) { .mebanner { height:190px; margin-left:0; margin-right:0; border-radius:16px; } .fan { --gap:96px; } .fancard { width:116px; left:-58px; } }
+
+/* 扇の動き（試し）: ゆらぎ・光の筋・傾き（--tx・--ty は -1〜1）・下へ送ると奥へ（--sy は 0〜1） */
+.mebanner { --tx:0; --ty:0; --sy:0; perspective:800px; }
+.fan { transform-style:preserve-3d; transform:translateY(calc(var(--sy) * 26px)) scale(calc(1 - var(--sy) * .08)) rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -6deg)); opacity:calc(1 - var(--sy) * .5); }
+.fancard .bob { position:relative; width:100%; height:100%; animation:bob 4.6s ease-in-out infinite; animation-delay:calc(var(--off) * -.9s); }
+.fancard .bob canvas { display:block; width:100%; height:100%; }
+@keyframes bob { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-7px) rotate(.8deg); } }
+.fancard .shine { position:absolute; inset:0; pointer-events:none; mix-blend-mode:soft-light; opacity:0;
+  background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%); background-size:250% 100%; }
+.fancard:is([data-r="SR"], [data-r="SSR"], [data-r="UR"]) .shine { opacity:1; animation:sweep 3.6s ease-in-out infinite; animation-delay:calc(var(--off) * .35s + .8s); }
+.fancard[data-r="UR"] .shine { mix-blend-mode:overlay; }
+@media (prefers-reduced-motion: reduce) { .fancard .bob, .fancard .shine { animation:none; } .fan { transform:none; opacity:1; } }
+/* ゆらぎで動くのは .bob なので、角丸・切り抜き・影は .bob に持たせる */
+.fancard { overflow:visible; box-shadow:none !important; border-radius:0; }
+.fancard .bob { border-radius:4.5% / 3.2%; overflow:hidden; box-shadow:0 6px 16px rgba(60,40,10,.28); }
+.fancard[data-r="SSR"] .bob { box-shadow:0 0 14px rgba(60,140,255,.75); }
+.fancard[data-r="UR"] .bob { box-shadow:0 0 16px #f5a300, 0 0 30px rgba(255,140,0,.45); }
+
+/* カーソルに近いカードが持ち上がり、光がカーソルを追う（--lift は 0〜1、--mx・--my はカードの中の位置） */
+.fancard { translate:0 calc(var(--lift, 0) * -18px); scale:calc(1 + var(--lift, 0) * .08); }
+.fancard.up { z-index:15 !important; }
+.fancard .glare { position:absolute; inset:0; pointer-events:none; mix-blend-mode:screen; opacity:calc(var(--lift, 0) * .9);
+  background:radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255,255,255,.55), rgba(255,255,255,0) 45%); }
+.mebanner { --tilt-x:14deg; }
+.fan { transform:translateY(calc(var(--sy) * 26px)) scale(calc(1 - var(--sy) * .08)) rotateY(calc(var(--tx) * var(--tilt-x))) rotateX(calc(var(--ty) * -8deg)); }
+@media (prefers-reduced-motion: reduce) { .fancard { translate:none; scale:none; } .fancard .glare { display:none; } }
+
+/* ── 動き（試し・2026-12-04）: 作る・10連・画面の切り替え ── */
+/* カーソルに合わせて傾く（UI.tilt が --rx・--ry・--gx・--gy を書く） */
+.tilt { --rx:0; --ry:0; transform:perspective(900px) rotateY(calc(var(--rx) * 12deg)) rotateX(calc(var(--ry) * -10deg)); transform-style:preserve-3d; }
+#create-card.tilt { touch-action:pan-y; }
+.tiltglare { position:absolute; inset:0; z-index:3; pointer-events:none; mix-blend-mode:soft-light; opacity:0; transition:opacity .25s;
+  background:radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,.9), rgba(255,255,255,0) 50%); }
+.tilting .tiltglare { opacity:1; }
+/* 見本の枠: ゆっくり漂い、縁を光が回り、表面を光の筋が流れる */
+.ghostcard { position:relative; overflow:hidden; border-style:solid; border-color:transparent;
+  background:linear-gradient(rgba(255,255,255,.93), rgba(251,248,241,.93)) padding-box,
+    conic-gradient(from var(--ga, 0deg), #e4dccb, #c23a1c, #f0a800, #3db4ff, #e4dccb 70%) border-box;
+  animation:ghostspin 6s linear infinite, floaty 5s ease-in-out infinite; box-shadow:0 14px 30px rgba(60,40,10,.12); }
+.ghostcard::after { content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(115deg, transparent 35%, rgba(255,255,255,.8) 50%, transparent 65%); background-size:250% 100%; animation:sweep 3.6s ease-in-out infinite; }
+@property --ga { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@keyframes ghostspin { to { --ga:360deg; } }
+@keyframes floaty { 0%,100% { translate:0 0; } 50% { translate:0 -8px; } }
+/* パック: 漂う（傾きは transform、漂いは translate なのでぶつからない） */
+.packart.floaty { animation:floaty 4.2s ease-in-out infinite; transition:filter .2s; }
+.packart.tilting { filter:drop-shadow(0 18px 26px rgba(60,40,10,.45)) brightness(1.05); }
+/* 10連の結果: 1枚ずつ配る */
+.grid5 li.deal { animation:deal .55s cubic-bezier(.2,.9,.3,1.2) both; animation-delay:calc(var(--i, 0) * 70ms); }
+@keyframes deal { from { opacity:0; transform:translateY(-26px) rotate(-8deg) scale(.85); } }
+/* 画面を切り替えたとき、ふわっと出る */
+main > section[data-view]:not([hidden]) { animation:viewin .38s ease-out backwards; }
+@keyframes viewin { from { opacity:0; translate:0 10px; } }
+@media (prefers-reduced-motion: reduce) {
+  .tilt { transform:none; } .ghostcard, .ghostcard::after, .packart.floaty, .grid5 li.deal, main > section[data-view] { animation:none; }
+}
+
+/* ── 背景のカードの壁（試し）: 「作る」「10連」の後ろでカードの列が流れる ── */
+.bgdeck { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; opacity:0; transition:opacity 1.2s ease; --px:0; --py:0; }
+body:is([data-view="create"], [data-view="pack"]) .bgdeck.ready { opacity:1; }
+.bgwall { position:absolute; left:50%; top:50%; width:max(140vw, 900px); height:170vh; display:flex; gap:18px; justify-content:center;
+  transform:translate(-50%, -50%) translate(calc(var(--px) * -18px), calc(var(--py) * -14px)) rotate(-14deg); }
+.bgcol { flex:0 0 auto; width:min(26vw, 170px); overflow:visible; }
+.bgtrack { display:flex; flex-direction:column; gap:18px; animation:bgflow calc(38s + var(--c) * 6s) linear infinite; }
+.bgcol:nth-child(even) .bgtrack { animation-direction:reverse; }
+.bgcard { aspect-ratio:630 / 880; border-radius:4.5% / 3.2%; overflow:hidden; box-shadow:0 10px 24px rgba(60,40,10,.18); }
+.bgcard canvas { display:block; width:100%; height:100%; }
+.bgcard[data-r="SSR"] { box-shadow:0 0 18px rgba(60,140,255,.5); }
+.bgcard[data-r="UR"] { box-shadow:0 0 20px rgba(245,163,0,.6); }
+/* 文字が読めるように、壁の上に地の色を重ねる（上と真ん中は濃く、横は薄く） */
+.bgdeck::after { content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg, rgba(251,248,241,.55), rgba(251,248,241,.9) 22%, rgba(251,248,241,.9) 78%, rgba(251,248,241,.55)),
+    linear-gradient(180deg, rgba(251,248,241,.6), rgba(251,248,241,0) 30%); }
+@media (min-width: 760px) { .bgdeck::after { background:linear-gradient(90deg, rgba(251,248,241,.35), rgba(251,248,241,.93) 30%, rgba(251,248,241,.93) 70%, rgba(251,248,241,.35)); } }
+@keyframes bgflow { from { transform:translateY(0); } to { transform:translateY(calc(-50% - 9px)); } }
+@media (prefers-reduced-motion: reduce) { .bgtrack { animation:none; } }
+/* 背景が見えるように、地の色を body から外す（壁が無い画面は今までどおり） */
+body:is([data-view="create"], [data-view="pack"]) { background:transparent; }
+html { background:linear-gradient(180deg, var(--wash) 0, rgba(251,233,223,0) 240px) no-repeat, var(--bg); }
+
+/* 背景のカードと文字が重ならないように（試し）: 中身の列をすりガラスにのせ、
+   その濃さにグラデーションをつける（上の文字のあたりは濃く、左右の端と下に向かって薄れる）。
+   main に mask を付けると中身まで消えるので、すりガラスは ::before に描く */
+/* 上の帯（屋号・タイトル・タブ）は透かさず、地の色で左右いっぱいに敷く。
+   本体の幅は 680px のままなので、影の広がりで左右へ延ばし、上下ははみ出さないよう切る */
+body:is([data-view="create"], [data-view="pack"]) header {
+  background:var(--bg); box-shadow:0 0 0 100vmax var(--bg); clip-path:inset(0 -100vmax); }
+body:is([data-view="create"], [data-view="pack"]) .tabs {
+  border-bottom-color:transparent; box-shadow:0 0 0 100vmax var(--bg), 0 1px 0 100vmax var(--line); clip-path:inset(0 -100vmax -1px); }
+body:is([data-view="create"], [data-view="pack"]) main { position:relative; z-index:0; padding-bottom:28px; }
+body:is([data-view="create"], [data-view="pack"]) main::before {
+  content:""; position:absolute; inset:0 max(-72px, calc((680px - 100vw) / 2 + 2px)) -140px; z-index:-1; pointer-events:none;
+  background:rgba(251,248,241,.56); -webkit-backdrop-filter:blur(5px) saturate(1.1); backdrop-filter:blur(5px) saturate(1.1);
+  /* 直線で薄めると境目が見えるので、ゆるやかな曲線（ease）に沿った段を細かく置く */
+  --fade-x:linear-gradient(90deg, rgba(0,0,0,0) 0, rgba(0,0,0,.05) 16px, rgba(0,0,0,.2) 36px, rgba(0,0,0,.45) 56px, rgba(0,0,0,.72) 76px, rgba(0,0,0,.9) 96px, #000 116px,
+    #000 calc(100% - 116px), rgba(0,0,0,.9) calc(100% - 96px), rgba(0,0,0,.72) calc(100% - 76px), rgba(0,0,0,.45) calc(100% - 56px), rgba(0,0,0,.2) calc(100% - 36px), rgba(0,0,0,.05) calc(100% - 16px), rgba(0,0,0,0) 100%);
+  --fade-y:linear-gradient(180deg, #000 0, #000 45%, rgba(0,0,0,.96) 60%, rgba(0,0,0,.88) calc(100% - 200px),
+    rgba(0,0,0,.7) calc(100% - 150px), rgba(0,0,0,.45) calc(100% - 105px), rgba(0,0,0,.22) calc(100% - 65px), rgba(0,0,0,.07) calc(100% - 30px), rgba(0,0,0,0) 100%);
+  -webkit-mask-image:var(--fade-x), var(--fade-y); -webkit-mask-composite:source-in;
+  mask-image:var(--fade-x), var(--fade-y); mask-composite:intersect; }
+/* いちばん下のフッターも上の帯と同じく、透かさず地の色で左右いっぱいに敷く */
+body:is([data-view="create"], [data-view="pack"]) footer {
+  position:relative; z-index:1; border-top-color:transparent; background:var(--bg);
+  box-shadow:0 0 0 100vmax var(--bg), 0 -1px 0 100vmax var(--line); clip-path:inset(-1px -100vmax -100vmax); }
+/* すりガラスを左右に延ばした分で横にスクロールできないように */
+html:has(> body:is([data-view="create"], [data-view="pack"])) { overflow-x:clip; }
+@media (max-width: 760px) {
+  body:is([data-view="create"], [data-view="pack"]) main::before { inset:0 0 -140px; --fade-x:linear-gradient(#000, #000);
+    background:rgba(251,248,241,.38); -webkit-backdrop-filter:blur(1.5px); backdrop-filter:blur(1.5px); }
+}
+/* すりガラスを薄くして後ろを見せるので、文字のまわりに地の色のにじみをつけて読みやすさを補う */
+body:is([data-view="create"], [data-view="pack"]) main :is(h1, h2, p, label, legend, .big-note) {
+  text-shadow:0 0 3px rgba(251,248,241,.95), 0 0 8px rgba(251,248,241,.9), 0 0 14px rgba(251,248,241,.7); }
+/* すりガラスが読みやすさを受け持つので、壁の上に重ねる地の色は薄くする */
+.bgdeck::after { background:linear-gradient(180deg, rgba(251,248,241,.25), rgba(251,248,241,.1) 40%, rgba(251,248,241,.25)) !important; }
+
+/* 作ったあとに最初の画面へ戻るボタン（試し） */
+.backlink { display:inline-flex; align-items:center; gap:2px; margin:10px 0 0; border:0; background:none; padding:0 6px 0 0; min-height:44px; color:var(--link); font-size:14px; font-weight:650; }
+.backlink:hover { text-decoration:underline; }

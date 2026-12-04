@@ -20,6 +20,7 @@
       const holder = await cardView(card);
       if (mine !== turn) return;
       holder.classList.add('pop');
+      holder.append(window.UI.el('i', { className: 'tiltglare' }));   // カーソルを追う光（試し）
       const status = text => { $('create-status').textContent = text; };
       $('create-card').replaceChildren(holder);
       const dress = window.UI.button('絵の格上げ', () => window.UI.cardDetail(card, {
@@ -32,6 +33,25 @@
     } finally { $('create-go').disabled = false; }
   }
 
+  // 作ったカードと、まだ何もないときの見本の枠は、カーソルに合わせて傾ける（試し）
+  window.UI.tilt($('create-card'));
+  window.UI.tilt(document.querySelector('#create-empty .ghostcard'));
+  /** 作ったカードを片づけて、最初の画面（見本の枠と「ためしに押してみる」）に戻る */
+  function reset() {
+    turn++;   // 作っている途中なら、その結果は出さない
+    $('create-result').hidden = true;
+    $('create-card').replaceChildren();
+    $('create-actions').replaceChildren();
+    $('create-status').textContent = '';
+    $('name').value = '';
+    window.scrollTo({ top: 0, behavior: window.UI.reducedMotion() ? 'auto' : 'smooth' });
+    $('name').focus({ preventScroll: true });
+  }
+  $('create-back').onclick = reset;
+  // いま「作る」を開いているときに、上の「作る」のタブを押しても最初の画面に戻る
+  document.querySelector('.tabs a[data-tab="create"]').addEventListener('click', () => {
+    if (window.UI.current() === 'create' && !$('create-result').hidden) reset();
+  });
   $('create-form').onsubmit = e => { e.preventDefault(); $('name').blur(); show($('name').value); };
   // ためしの言葉: 押すと、その言葉で1枚作る
   for (const b of $('create-tries').children) b.onclick = () => { $('name').value = b.textContent; show(b.textContent); };

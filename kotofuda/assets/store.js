@@ -8,7 +8,7 @@
   const listeners = new Set();
   let persistent = true;
 
-  const blank = () => ({ v: 1, cards: [], decks: [], pulls: { date: '', used: 0, bonus: 0 }, gold: 0, winDay: '', paid: [], exported: {},
+  const blank = () => ({ v: 1, cards: [], decks: [], pulls: { date: '', used: 0, bonus: 0 }, gold: 0, winDay: '', paid: [], exported: {}, backedUp: 0,
     mission: { claimed: [], beat: [], daily: { date: '', done: '', claimed: false } } });
   function clean(raw) {
     const s = blank();
@@ -29,6 +29,7 @@
     }
     s.gold = level(raw.gold, MAX_GOLD);
     s.winDay = String(raw.winDay || '');
+    s.backedUp = Math.max(0, Number(raw.backedUp) || 0);   // 最後に控え（ことふだコード）を取り出した時刻
     for (const [name, look] of Object.entries(raw.exported || {})) if (seen.has(name)) s.exported[name] = Math.max(0, Math.min(4, Number(look) || 0));
     const m = raw.mission || {};
     s.mission = { claimed: words(m.claimed), beat: words(m.beat),
@@ -252,6 +253,7 @@
     deckCount, deckProblems, addBlock, setCount, createDeck, renameDeck, removeDeck, autoFill,
     pullState, usePull, addBonusPull, resetPulls,
     notExported, markExported,
+    backedUp: () => state.backedUp, markBackedUp: () => { state.backedUp = Date.now(); write(); },
     missionState, markClaimed, noteWin,
     lookOf, upgradeState, upgrade, setLook, earnGold, awardBattle, gold: () => state.gold,
     persistent: () => persistent, subscribe: f => { listeners.add(f); return () => listeners.delete(f); },

@@ -9,11 +9,13 @@
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<div id="bgdeck" class="bgdeck" aria-hidden="true"></div>
 <header>
   <a class="maker" href="https://aiyabane.com/">AIyabane のゲーム</a>
   <a class="brand" href="#create">ことふだカードゲーム</a>
   <a class="mission-chip" href="#mission">金箔 <b id="head-gold">0</b><span>ミッション</span><i id="head-dot" hidden></i></a>
   <nav><a href="howto/">遊び方</a><a href="notes/">注意書き</a></nav>
+  <a class="me-chip" href="#me" id="me-chip" aria-label="じぶん（記録・控え・設定・アカウント）"><span class="face" id="me-chip-face" aria-hidden="true">？</span><span>じぶん</span><i class="warndot" id="me-chip-dot" hidden></i></a>
 </header>
 <nav class="tabs" aria-label="メニュー">
   <a href="#create" data-tab="create">作る</a>
@@ -32,6 +34,7 @@
     </form>
     <p class="small">入れた言葉はこの端末の中だけで使い、どこにも送りません。ほかの人の名前は、本人がいやがらないように使ってください。人を傷つける言葉は入れないでください。</p>
     <div id="create-result" hidden>
+      <button type="button" id="create-back" class="backlink">‹ 最初の画面に戻る</button>
       <div id="create-card"></div>
       <div id="create-actions" class="actions"></div>
       <p id="create-status" class="small center" role="status"></p>
@@ -88,7 +91,7 @@
     <p id="cards-count" class="small"></p>
     <p class="goldline"><b>金箔 <span id="gold-count">0</span></b><span class="small">カードを押すと、金箔で絵を上の段にできます。</span></p>
     <button type="button" id="gold-add" class="devonly" hidden>（手元の確認用）金箔を100増やす</button>
-    <p id="storage-warn" class="small warn" hidden>このブラウザでは保存できていません。ページを閉じるとカードが消えます。下の「ことふだコード」で控えてください。</p>
+    <p id="storage-warn" class="small warn" hidden>このブラウザでは保存できていません。ページを閉じるとカードが消えます。<a href="#me">「じぶん」の控え</a>でことふだコードを作って控えてください。</p>
     <p id="cards-empty" class="box">まだカードがありません。<a href="#create">言葉から作る</a>か、<a href="#pack">10連</a>を引いてください。</p>
     <div id="cards-tools" class="filters">
       <input id="f-text" type="search" placeholder="名前で探す" aria-label="名前で探す">
@@ -119,20 +122,7 @@
       </div>
     </details>
 
-    <details class="box">
-      <summary>控え・受け渡し</summary>
-      <h3>ことふだコードを作る</h3>
-      <p class="small">持っているカードの言葉とデッキを、短い文字にします。控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
-      <button type="button" id="code-make">コードを作る</button>
-      <textarea id="code-out" readonly rows="3" aria-label="作ったことふだコード" hidden></textarea>
-      <div id="code-tools" class="actions" hidden><button type="button" id="code-copy">コピー</button><button type="button" id="code-save">ファイルに保存</button></div>
-      <h3>読み込む</h3>
-      <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
-      <button type="button" id="code-load">コードを読み込む</button>
-      <p class="small">ファイル（保存したコード、または TCG-T で書き出した ZIP）からも読み込めます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
-      <label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label>
-      <p id="transfer-status" class="small warn" role="status"></p>
-    </details>
+    <p class="small">控え・別の端末へ移すのは <a href="#me">「じぶん」</a>から。</p>
   </section>
 
   <section data-view="deck" hidden>
@@ -181,6 +171,80 @@
     <div id="mission-total" class="mission-total"></div>
     <ul id="mission-once" class="missions"></ul>
     <p class="small">CPU に勝つ目標は、自分のデッキが相手の対戦と、投了で終わった対戦は数えません。</p>
+  </section>
+
+  <section data-view="me" hidden>
+    <div class="mebanner" id="me-banner" aria-hidden="true"><div class="fan" id="me-fan"></div></div>
+    <div class="mehead">
+      <span class="face" id="me-face" aria-hidden="true">？</span>
+      <div>
+        <h1 id="me-name">ゲスト</h1>
+        <p id="me-who" class="small">ログインしていません（カードはこの端末に保存）</p>
+      </div>
+    </div>
+    <div class="tiles">
+      <a class="tile" href="#cards"><b id="me-cards">0</b><span>カード</span></a>
+      <a class="tile" href="#create"><b id="me-words">0</b><span>作った言葉</span></a>
+      <a class="tile" href="#deck"><b id="me-decks">0</b><span>デッキ</span></a>
+      <a class="tile gold" href="#mission"><b id="me-gold">0</b><span>金箔</span></a>
+    </div>
+    <div class="box" id="me-rare-box">
+      <div class="boxhead"><b>レア度の内わけ</b><a href="#cards">カードを見る ›</a></div>
+      <div class="rarebar" id="me-rarebar" aria-hidden="true"></div>
+      <p class="rarelegend" id="me-rarelegend"></p>
+    </div>
+
+    <section class="mesec" aria-labelledby="me-rank-title">
+      <h2 id="me-rank-title">ランクマッチ <button type="button" id="me-rank-open" class="linkish">トップ10を見る ›</button></h2>
+      <div id="me-rank" class="rankme" aria-live="polite"></div>
+      <div id="me-rank-in" class="pair" hidden><button type="button" id="me-stats">戦績</button><button type="button" id="me-rank-go" class="primary">相手を探す</button></div>
+      <div id="me-rank-out">
+        <p class="box">ログインすると、近い強さの人と対戦してレートを競えます。カードやデッキは、ログインしなくてもこの端末に残ります。</p>
+        <button type="button" id="me-login" class="primary wide">ログインする（Google・Apple）</button>
+      </div>
+    </section>
+
+    <section class="mesec" aria-labelledby="me-backup-title">
+      <h2 id="me-backup-title">控え・別の端末へ移す</h2>
+      <p class="small">カードとデッキは<b>このブラウザの中だけ</b>に保存されています。ブラウザのデータを消すと、なくなります。</p>
+      <p id="me-backup-warn" class="backupwarn" hidden></p>
+      <div class="box">
+        <p class="small" id="me-backup-last"></p>
+        <p class="small">持っているカードの言葉とデッキを、短い文字（ことふだコード）にします。控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
+      <button type="button" id="code-make" class="primary wide">控えを作る</button>
+      <textarea id="code-out" readonly rows="3" aria-label="作ったことふだコード" hidden></textarea>
+      <div id="code-tools" class="actions" hidden><button type="button" id="code-copy">コピー</button><button type="button" id="code-save">ファイルに保存</button></div>
+      <h3>控えから戻す・別の端末から移す</h3>
+      <textarea id="code-in" rows="3" placeholder="ことふだコードを貼り付ける" aria-label="読み込むことふだコード"></textarea>
+      <button type="button" id="code-load">コードを読み込む</button>
+      <p class="small">ファイル（保存したコード、または TCG-T で書き出した ZIP）からも読み込めます。ZIP は、このサイトで作ったカードだけを読み込みます。カードの中身は言葉から作り直すので、アプリで書き換えた内容は反映されません。</p>
+      <label class="button filebtn">ファイルを選ぶ<input type="file" id="file-load" accept=".zip,.txt,application/zip,text/plain"></label>
+      <p id="transfer-status" class="small warn" role="status"></p>
+          </div>
+      <p class="small">TCG-T（アプリ）で使う ZIP は、<a href="#cards">カード</a>の画面と<a href="#deck">デッキ</a>の画面から書き出せます。</p>
+    </section>
+
+    <section class="mesec" aria-labelledby="me-set-title">
+      <h2 id="me-set-title">設定</h2>
+      <div class="box">
+        <label class="setrow"><span>対戦の場面を自動で進める<br><span class="small">押さなくても、少しして次の場面へ</span></span><span class="toggle"><input type="checkbox" id="me-auto"><span></span></span></label>
+        <label class="setrow"><span>はじめの演出を飛ばす</span><span class="toggle"><input type="checkbox" id="me-skip"><span></span></span></label>
+      </div>
+    </section>
+
+    <section class="mesec" id="me-account" aria-labelledby="me-acc-title" hidden>
+      <h2 id="me-acc-title">アカウント</h2>
+      <div class="box">
+        <label class="field">相手に見せる名前（12文字まで・ランキングにも載ります）<input id="me-name-in" maxlength="12" autocomplete="off" placeholder="ななし"></label>
+        <p class="small" id="me-login-line"></p>
+        <div class="pair quiet">
+          <button type="button" id="me-logout">ログアウト</button>
+          <button type="button" id="me-forget" class="danger">レートと戦績を消す</button>
+        </div>
+      </div>
+      <p class="small">ログアウトしても、この端末のカードとデッキは消えません。</p>
+      <p id="me-msg" class="small" role="status"></p>
+    </section>
   </section>
 
   <section data-view="battle" hidden>
@@ -246,10 +310,7 @@
           <button type="button" id="online-ranking">50位まで見る</button>
         </div>
         <p class="small">名前とレートはランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。デッキのカードの名前もサーバーに送られ、出したカードは相手に見えます。<a href="notes/">注意書き</a></p>
-        <div class="pair quiet">
-          <button type="button" id="online-logout" hidden>ログアウト</button>
-          <button type="button" id="online-forget" class="danger" hidden>レートと戦績を消す</button>
-        </div>
+        <p class="small">ログアウトと、レート・戦績を消すのは <a href="#me">「じぶん」</a>から。</p>
       </div>
       <p id="online-msg" class="small" role="status"></p>
     </div>
@@ -318,6 +379,8 @@
 <script src="assets/online.js"></script>
 <script src="assets/view-battle.js"></script>
 <script src="assets/view-mission.js"></script>
+<script src="assets/view-me.js"></script>
+<script src="assets/bgdeck.js"></script>
 <script>
   UI.register('battle', window.BattleView);
   UI.start();

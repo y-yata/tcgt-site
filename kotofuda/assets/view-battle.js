@@ -140,12 +140,14 @@
   const onlineMsg = text => { $('online-msg').textContent = text; };
   function onlineBusy(on) { for (const id of ['online-create', 'online-join', 'online-resume', 'online-rank', 'online-stats', 'online-ranking']) $(id).disabled = on; }
   /** アカウントの表示（ログインしているか）。ask: サーバーに聞く（前にオンラインを使った端末か、何か押したあとだけ） */
+  let signedIn = false;
   async function showAccount(ask) {
-    if (!ask && !window.Online.known()) { $('online-account').textContent = 'ランクマッチには、ログインが要ります。'; return; }
+    if (!ask && !window.Online.known()) { signedIn = false; $('online-account').textContent = 'ランクマッチには、ログインが要ります。'; $('online-login').hidden = false; return; }
     const a = await window.Online.account();
     const inside = a.ok && !a.anonymous;
+    signedIn = inside;
     $('online-account').textContent = inside ? `ログイン中: ${a.email || 'Google'}` : 'ランクマッチには、ログインが要ります。';
-    $('online-login').hidden = inside; $('online-logout').hidden = !inside; $('online-forget').hidden = !inside;
+    $('online-login').hidden = inside;
     $('online-rank').className = inside ? 'primary wide' : 'wide';   // 朱の主役は、次に押すもの1つ（ログイン前はログイン）
     if (inside) { $('online-google').replaceChildren(); $('online-apple').replaceChildren(); }
     if (!document.querySelector('#battle-setup [data-panel="rank"]').hidden) loadBoard(true);   // ログインの状態が分かったら、自分の順位を読み直す
@@ -233,7 +235,6 @@
     $('rank-top').replaceChildren(top.length
       ? el('table', { className: 'ranking' }, el('tbody', {}, ...top.map(r => rankRow(r, r.me))))
       : el('p', { className: 'small', textContent: 'まだ、だれも載っていません。最初の1人になれます。' }));
-    const signedIn = window.Online.known() && !$('online-logout').hidden;
     $('rank-me').replaceChildren(...(p.me
       ? [el('span', { className: 'label', textContent: 'あなた' }),
         el('b', { className: 'big', textContent: `${p.me.rank}位` }), el('span', { textContent: ` / ${p.total}人` }),
@@ -782,15 +783,6 @@
   $('online-stats').onclick = showStats;
   $('online-ranking').onclick = showRanking;
   $('online-login').onclick = startLogin;
-  $('online-logout').onclick = async () => { await window.Online.logout(); $('online-resume').hidden = true; onlineMsg('ログアウトしました。'); $('online-account').textContent = 'ランクマッチには、ログインが要ります。'; $('online-login').hidden = false; $('online-logout').hidden = true; $('online-forget').hidden = true; loadBoard(true); };
-  $('online-forget').onclick = async () => {
-    if (!confirm('ランクマッチのレート・戦績と、相手に見せる名前を、サーバーから消します。元に戻せません。よろしいですか？')) return;
-    onlineBusy(true);
-    const r = await window.Online.forget();
-    onlineBusy(false);
-    onlineMsg(r.ok ? 'サーバーのデータを消しました。' : r.message);
-    if (r.ok) loadBoard(true);
-  };
   showAccount(false);
   const stopWaiting = () => { if (window.Online.searching()) window.Online.rankLeave(); else window.Online.cancel(); leaveOnline(true); };
   $('online-cancel').onclick = stopWaiting;
@@ -822,5 +814,15 @@
       showBoard();
     },
     leave() { clearTimeout(timer); window.Scenes.clear(); document.body.classList.remove('in-battle'); },
+    /* 「じぶん」の画面から使う */
+    stats: showStats,
+    /** ログイン・ログアウト・記録を消したあとに、ランクの欄を読み直す */
+    refreshAccount: () => { board.at = 0; return showAccount(true); },
+    /** 対戦の画面のランクの欄を開く（login なら、ログインのボタンも出す） */
+    openRank(login) {
+      keep(MODE_KEY, 'rank');
+      if (location.hash !== '#battle') location.hash = 'battle'; else showBoard();
+      if (login) setTimeout(() => { if (!signedIn) startLogin(); }, 0);
+    },
   };
 })();

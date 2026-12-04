@@ -98,7 +98,8 @@
 
   function showResult() {
     $('pull-result').hidden = !last.length;
-    $('pull-grid').replaceChildren(...last.map(x => el('li', {}, thumb(x.card, () => openCard(x.card)),
+    // 1枚ずつ少し遅れて配られるように出す（--i が順番。試し）
+    $('pull-grid').replaceChildren(...last.map((x, i) => el('li', { className: 'deal', style: `--i:${i}` }, thumb(x.card, () => openCard(x.card)),
       el('span', { className: 'nm', textContent: x.card.name }), x.isNew ? el('span', { className: 'new', textContent: 'NEW' }) : null)));
   }
 
@@ -146,6 +147,9 @@
   $('pull-reset').onclick = () => { Store.resetPulls(); render(); };
   $('skip-opening').onchange = e => window.Opening.setSkipped(e.target.checked);
 
+  // パックはゆっくり漂い、カーソルに合わせて傾く（試し）
+  const packWrap = document.querySelector('.packart');
+  if (packWrap) { packWrap.classList.add('floaty'); window.UI.tilt(packWrap); }
   resetFields();
   register('pack', { show: render });
 })();

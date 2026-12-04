@@ -104,5 +104,5 @@
   }
   const clear = () => { queue = []; onDone = null; close(); };
 
-  window.Scenes = { build, play, clear, busy: () => queue.length > 0, name: n => { foeName = n; } };
+  window.Scenes = { auto, setAuto, build, play, clear, busy: () => queue.length > 0, name: n => { foeName = n; } };
 })();

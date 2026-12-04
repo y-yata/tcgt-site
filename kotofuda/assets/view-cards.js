@@ -111,41 +111,6 @@
   };
   $('app-export').ontoggle = () => { if ($('app-export').open) { clearExport(); exportState(); } };
 
-  /* ── 受け渡し ── */
-  const say = text => { $('transfer-status').textContent = text; };
-  const makeCode = () => Transfer.encode(Store.cards(), Store.decks(), Store.gold(), Store.missionState());
-  $('code-make').onclick = async () => {
-    if (!Store.cards().length) { say('まだカードがありません。'); return; }
-    const code = makeCode();
-    $('code-out').value = code; $('code-out').hidden = false; $('code-tools').hidden = false;
-    say(`カード${Store.cards().length}枚とデッキ${Store.decks().length}個のコードです。`);
-  };
-  $('code-copy').onclick = async () => {
-    try { await navigator.clipboard.writeText($('code-out').value); say('コピーしました。'); }
-    catch (e) { $('code-out').select(); say('コピーできませんでした。文字を選んでコピーしてください。'); }
-  };
-  $('code-save').onclick = () => download(new Blob([$('code-out').value], { type: 'text/plain' }), 'kotofuda-cards.txt');
-
-  function apply(result) {
-    const { added, decks } = Store.merge(result.cards, result.decks, result.looks, result.gold, result.mission);
-    say(`読み込みました: 新しいカード${added}枚・デッキ${decks}個` + (result.skipped ? `（読めなかったもの ${result.skipped}件）` : '') + `。もう持っているカードはそのままです。`);
-    render();
-  }
-  $('code-load').onclick = () => {
-    try { apply(Transfer.decode($('code-in').value)); $('code-in').value = ''; }
-    catch (e) { say(e.message); }
-  };
-  $('file-load').onchange = async e => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    if (file.size > 80 * 1024 * 1024) { say('ファイルが大きすぎます。'); return; }
-    say('読み込んでいます…');
-    try {
-      apply(/\.zip$/i.test(file.name) ? await Transfer.readZip(await file.arrayBuffer()) : Transfer.decode(await file.text()));
-    } catch (err) { say(err.message || '読み込めませんでした。'); }
-  };
-
   $('gold-add').onclick = () => { Store.earnGold(100); render(); };
 
   register('cards', { show: render });
