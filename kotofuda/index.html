@@ -38,7 +38,7 @@
       <div id="create-card"></div>
       <div id="create-actions" class="actions"></div>
       <p id="create-status" class="small center" role="status"></p>
-      <p class="small center">「X に投稿する」では画像は付きません。付けたいときは、先に画像を保存してください。<br><a href="#cards">手に入れたカードを見る</a></p>
+      <p class="small center" data-i18n>「X に投稿する」では画像は付きません。付けたいときは、先に画像を保存してください。<br><a href="#cards">手に入れたカードを見る</a></p>
     </div>
     <div id="create-empty">
       <div class="ghostcard" aria-hidden="true"><span>ここにカードが出ます</span></div>
@@ -91,8 +91,8 @@
     <p id="cards-count" class="small"></p>
     <p class="goldline"><b>金箔 <span id="gold-count">0</span></b><span class="small">カードを押すと、金箔で絵を上の段にできます。</span></p>
     <button type="button" id="gold-add" class="devonly" hidden>（手元の確認用）金箔を100増やす</button>
-    <p id="storage-warn" class="small warn" hidden>このブラウザでは保存できていません。ページを閉じるとカードが消えます。<a href="#me">「じぶん」の控え</a>でことふだコードを作って控えてください。</p>
-    <p id="cards-empty" class="box">まだカードがありません。<a href="#create">言葉から作る</a>か、<a href="#pack">10連</a>を引いてください。</p>
+    <p id="storage-warn" class="small warn" hidden data-i18n>このブラウザでは保存できていません。ページを閉じるとカードが消えます。<a href="#me">「じぶん」の控え</a>でことふだコードを作って控えてください。</p>
+    <p id="cards-empty" class="box" data-i18n>まだカードがありません。<a href="#create">言葉から作る</a>か、<a href="#pack">10連</a>を引いてください。</p>
     <details class="box" id="app-export">
       <summary>TCG-T に書き出す（カード一覧の ZIP）</summary>
       <p class="small">カードの絵と、コスト・パワー・色・特徴などをまとめた ZIP を作ります。デッキと盤面は入りません（デッキは「デッキ」の画面から書き出せます）。</p>
@@ -106,7 +106,7 @@
       <p id="export-status" class="small" role="status"></p>
       <div id="export-done" class="box" hidden>
         <a id="export-link" class="button primary wide">ZIP を保存する</a>
-        <p class="small">TCG-T アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
+        <p class="small" data-i18n>TCG-T アプリのカード一覧の「一括登録」で「ZIP から取り込む」を選びます。<a href="howto/#app">くわしい手順</a></p>
       </div>
     </details>
     <div id="cards-tools" class="filters2">
@@ -118,7 +118,7 @@
     <button type="button" id="cards-more" class="wide" hidden>もっと見る</button>
 
 
-    <p class="small">控え・別の端末へ移すのは <a href="#me">「じぶん」</a>から。</p>
+    <p class="small" data-i18n>控え・別の端末へ移すのは <a href="#me">「じぶん」</a>から。</p>
   </section>
 
   <section data-view="deck" hidden>
@@ -137,7 +137,7 @@
         <b id="deck-count" class="deckbar-count"></b>
         <button type="button" id="deck-done">完了</button>
         <button type="button" id="deck-export" title="アプリ「TCG-T」で一人回しできる ZIP にします">TCG-T へ</button>
-        <button type="button" id="deck-battle" class="primary"><span class="wide-only">このデッキで</span>対戦</button>
+        <button type="button" id="deck-battle" class="primary" data-i18n><span class="wide-only">このデッキで</span>対戦</button>
       </div>
       <input id="deck-name" maxlength="30" aria-label="デッキの名前">
       <p id="deck-state" class="small" role="status"></p>
@@ -149,7 +149,7 @@
         <div class="frow"><input id="pool-text" type="search" placeholder="名前で探す" aria-label="名前で探す"></div>
         <div class="chipf" id="pool-chips"></div>
       </div>
-      <p id="pool-empty" class="small">入れられるカードがありません。<a href="#pack">10連</a>や<a href="#create">言葉から作る</a>で増やせます。</p>
+      <p id="pool-empty" class="small" data-i18n>入れられるカードがありません。<a href="#pack">10連</a>や<a href="#create">言葉から作る</a>で増やせます。</p>
       <ol id="pool-cards" class="grid5"></ol>
       <button type="button" id="pool-more" class="wide" hidden>もっと見る</button>
       <p><button type="button" id="deck-delete" class="danger"></button></p>
@@ -158,7 +158,7 @@
 
   <section data-view="mission" hidden>
     <h1>ミッション</h1>
-    <p class="goldline"><b>金箔 <span id="mission-gold">0</span></b><span class="small">金箔は、<a href="#cards">カード</a>の絵の格上げに使います。</span></p>
+    <p class="goldline"><b>金箔 <span id="mission-gold">0</span></b><span class="small" data-i18n>金箔は、<a href="#cards">カード</a>の絵の格上げに使います。</span></p>
     <h2>今日のお題</h2>
     <ul id="mission-daily" class="missions"></ul>
     <p class="small">お題は毎日変わります。達成したら、その日のうちに受け取ってください。</p>
@@ -177,7 +177,7 @@
         <p id="me-who" class="mepill">ログインなし・カードはこの端末に保存</p>
       </div>
     </div>
-    <p class="small mefanhint" id="me-fanhint" hidden><a href="#cards">カード</a>を開いて ☆ を付けると、上に並びます。</p>
+    <p class="small mefanhint" id="me-fanhint" hidden data-i18n><a href="#cards">カード</a>を開いて ☆ を付けると、上に並びます。</p>
     <div class="tiles">
       <a class="tile" href="#cards"><b id="me-cards">0</b><span>カード</span></a>
       <a class="tile" href="#create"><b id="me-words">0</b><span>作った言葉</span></a>
@@ -205,7 +205,7 @@
       <h2 id="me-backup-title">控え・別の端末へ移す</h2>
       <p class="mestate" id="me-backup-last"></p>
       <p id="me-backup-warn" class="backupwarn" hidden></p>
-      <p class="small">カードとデッキは<b>このブラウザの中だけ</b>に保存されています。ブラウザのデータを消すと、なくなります。持っているカードの言葉とデッキを短い文字（ことふだコード）にしておくと、控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
+      <p class="small" data-i18n>カードとデッキは<b>このブラウザの中だけ</b>に保存されています。ブラウザのデータを消すと、なくなります。持っているカードの言葉とデッキを短い文字（ことふだコード）にしておくと、控えにも、別の端末へ移すのにも使えます。コードには言葉がそのまま入ります。</p>
       <button type="button" id="code-make" class="primary wide">控えを作る</button>
       <textarea id="code-out" readonly rows="3" aria-label="作ったことふだコード" hidden></textarea>
       <div id="code-tools" class="actions" hidden><button type="button" id="code-copy">コピー</button><button type="button" id="code-save">ファイルに保存</button></div>
@@ -221,8 +221,9 @@
 
     <section class="mesec mecard" aria-labelledby="me-set-title">
       <h2 id="me-set-title">設定</h2>
-      <label class="setrow"><span>対戦の場面を自動で進める<br><span class="small">押さなくても、少しして次の場面へ</span></span><span class="toggle"><input type="checkbox" id="me-auto"><span></span></span></label>
+      <label class="setrow"><span data-i18n>対戦の場面を自動で進める<br><span class="small">押さなくても、少しして次の場面へ</span></span><span class="toggle"><input type="checkbox" id="me-auto"><span></span></span></label>
       <label class="setrow"><span>はじめの演出を飛ばす</span><span class="toggle"><input type="checkbox" id="me-skip"><span></span></span></label>
+      <div class="setrow"><span data-noi18n>言語 · Language</span><span data-lang-pick></span></div>
     </section>
 
     <section class="mesec mecard" id="me-account" aria-labelledby="me-acc-title" hidden>
@@ -246,7 +247,7 @@
         <button type="button" id="online-resume" class="wide" hidden>オンラインの対戦に戻る</button>
       </div>
       <label class="field">自分のデッキ<select id="battle-mine"></select></label>
-      <p id="battle-nodeck" class="small">デッキがまだ無いので、おためしデッキで遊べます。<a href="#deck">デッキを作る</a></p>
+      <p id="battle-nodeck" class="small" data-i18n>デッキがまだ無いので、おためしデッキで遊べます。<a href="#deck">デッキを作る</a></p>
       <div class="switch modes" id="battle-mode" role="group" aria-label="対戦の相手">
         <button type="button" data-mode="cpu">CPU</button>
         <button type="button" data-mode="friend">友達</button>
@@ -254,7 +255,7 @@
       </div>
 
       <div class="modepanel" data-panel="cpu">
-        <p class="lead">ルールと効果は自動で処理します。<a href="howto/">遊び方</a></p>
+        <p class="lead" data-i18n>ルールと効果は自動で処理します。<a href="howto/">遊び方</a></p>
         <label class="field">CPU のデッキ<select id="battle-foe"></select></label>
         <p id="foe-desc" class="small"></p>
         <div class="field">CPU の強さ
@@ -281,7 +282,7 @@
           <input id="online-code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="友達の合言葉（6桁）" aria-label="友達の合言葉（数字6桁）">
           <button type="button" id="online-join">入る</button>
         </div>
-        <p class="small">オンラインでは、デッキのカードの名前と上の名前がサーバーに送られ、出したカードと名前は相手に見えます。人を傷つける言葉は使えません。<a href="notes/">注意書き</a></p>
+        <p class="small" data-i18n>オンラインでは、デッキのカードの名前と上の名前がサーバーに送られ、出したカードと名前は相手に見えます。人を傷つける言葉は使えません。<a href="notes/">注意書き</a></p>
       </div>
 
       <div class="modepanel" data-panel="rank" hidden>
@@ -301,8 +302,8 @@
           <button type="button" id="online-stats">戦績</button>
           <button type="button" id="online-ranking">50位まで見る</button>
         </div>
-        <p class="small">名前とレートはランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。デッキのカードの名前もサーバーに送られ、出したカードは相手に見えます。<a href="notes/">注意書き</a></p>
-        <p class="small">ログアウトと、レート・戦績を消すのは <a href="#me">「じぶん」</a>から。</p>
+        <p class="small" data-i18n>名前とレートはランキングに載ります。ログインすると、メールアドレスがサーバーに保存されます（相手には見えません）。デッキのカードの名前もサーバーに送られ、出したカードは相手に見えます。<a href="notes/">注意書き</a></p>
+        <p class="small" data-i18n>ログアウトと、レート・戦績を消すのは <a href="#me">「じぶん」</a>から。</p>
       </div>
       <p id="online-msg" class="small" role="status"></p>
       <div id="battle-promo"></div>
@@ -349,10 +350,13 @@
     <p class="footapp-links"><a href="https://apps.apple.com/jp/app/id6814529505" target="_blank" rel="noopener">App Store</a><a href="https://play.google.com/store/apps/details?id=com.tcgt.app&amp;hl=ja" target="_blank" rel="noopener">Google Play</a></p>
   </aside>
   <p class="footlinks"><a href="howto/">遊び方</a><a href="notes/">注意書き</a><a href="https://aiyabane.com/">AIyabane</a></p>
+  <p class="footlang" data-lang-pick></p>
 </footer>
+<script src="assets/i18n.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/dict.js"></script>
 <script src="assets/core.js"></script>
+<script src="assets/cardtext.js"></script>
 <script src="assets/missions.js"></script>
 <script src="assets/store.js"></script>
 <script src="assets/words.js"></script>

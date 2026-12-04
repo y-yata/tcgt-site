@@ -21,16 +21,16 @@
     const rows = [...$('names-list').children];
     rows.forEach((li, i) => {
       li.querySelector('span').textContent = String(i + 1);
-      li.querySelector('input').setAttribute('aria-label', `${i + 1}つ目の名前や言葉`);
+      li.querySelector('input').setAttribute('aria-label', _t('{n}つ目の名前や言葉', { n: i + 1 }));
       const remove = li.querySelector('button');
-      remove.setAttribute('aria-label', `${i + 1}つ目の欄を消す`);
+      remove.setAttribute('aria-label', _t('{n}つ目の欄を消す', { n: i + 1 }));
       remove.hidden = rows.length === 1;
     });
     $('names-add').hidden = rows.length >= MAX_FIELDS;
   }
   function addField(focus) {
     if (fields().length >= MAX_FIELDS) return;
-    const input = el('input', { type: 'text', maxLength: NAME_MAX, autocomplete: 'off', enterKeyHint: 'next', placeholder: '名前や言葉' });
+    const input = el('input', { type: 'text', maxLength: NAME_MAX, autocomplete: 'off', enterKeyHint: 'next', placeholder: _t('名前や言葉') });
     const remove = el('button', { type: 'button', textContent: '×', className: 'remove' });
     const li = el('li', {}, el('span', {}), input, remove);
     input.oninput = () => namesState();
@@ -62,12 +62,12 @@
     const list = typed(), filled = entered().length, affixed = !!(affix('names-prefix') || affix('names-suffix'));
     // 言葉は20文字まで（「作る」の欄や、共有のリンクと同じ長さ）
     const long = list.find(n => n.length > NAME_MAX);
-    const note = long ? `「${long.slice(0, 14)}…」は長すぎます（付ける言葉も入れて${NAME_MAX}文字まで）`
-      : [affixed && list.length ? `例: 「${list[0]}」` : '', filled > list.length ? '同じ言葉は1枚にまとめます' : ''].filter(Boolean).join('　');
+    const note = long ? _t('「{name}…」は長すぎます（付ける言葉も入れて{n}文字まで）', { name: long.slice(0, 14), n: NAME_MAX })
+      : [affixed && list.length ? _t('例: 「{name}」', { name: list[0] }) : '', filled > list.length ? _t('同じ言葉は1枚にまとめます') : ''].filter(Boolean).join(I18N.gap);
     $('names-note').textContent = note;
     $('names-note').classList.toggle('warn', !!long);
     $('names-go').disabled = busy || !!long || !list.length;
-    $('names-go').textContent = list.length ? `${list.length}枚まとめて作る` : 'まとめて作る';
+    $('names-go').textContent = list.length ? _t('{n}枚まとめて作る', { n: list.length }) : _t('まとめて作る');
     $('names-clear').hidden = !filled && !affixed;
   }
 
@@ -85,12 +85,12 @@
     for (const node of document.querySelectorAll('.packbox > :not(.check)')) node.classList.toggle('mode-off', names);
     if (!busy) namesState();
     const s = Store.pullState();
-    $('pull-left').textContent = `今日の残り ${s.left} 回`;
+    $('pull-left').textContent = _t('今日の残り {n} 回', { n: s.left });
     $('pull').disabled = busy || s.left <= 0;
-    $('pull').textContent = s.left > 0 ? '10連を引く' : '今日の分は引き終わりました';
+    $('pull').textContent = s.left > 0 ? _t('10連を引く') : _t('今日の分は引き終わりました');
     const canReward = s.left <= 0 && reward.available() && s.bonus < window.SITE.pull.maxBonusPerDay;
     $('reward').hidden = !canReward;
- $('pull-note').textContent = s.left > 0 ? `1回引くと、金箔が${window.SITE.gold.pull}枚もらえます。` : '日付が変わると、また引けます。好きな言葉で作るのは、いつでも何回でもできます。';
+ $('pull-note').textContent = s.left > 0 ? _t('1回引くと、金箔が{n}枚もらえます。', { n: window.SITE.gold.pull }) : _t('日付が変わると、また引けます。好きな言葉で作るのは、いつでも何回でもできます。');
     // 手元で確かめるときだけの、回数を戻すボタン
     $('pull-reset').hidden = !['localhost', '127.0.0.1'].includes(location.hostname);
     $('skip-opening').checked = window.Opening.skipped();
@@ -118,8 +118,8 @@
     const before = Store.gold();
     const themeBefore = !!Store.missionState().daily.done;
     const added = new Set(Store.obtain(cards.map(c => c.name), src));
-    const theme = !themeBefore && Store.missionState().daily.done ? '　今日のお題を達成！' : '';
-    if (src === 'word') $('names-note').textContent = Store.gold() > before ? `金箔 +${Store.gold() - before}${theme}` : '';
+    const theme = !themeBefore && Store.missionState().daily.done ? I18N.gap + _t('今日のお題を達成！') : '';
+    if (src === 'word') $('names-note').textContent = Store.gold() > before ? _t('金箔 +{n}', { n: Store.gold() - before }) + theme : '';
     await window.Opening.open(cards, options);
     last = cards.map(card => ({ card, isNew: added.has(card.name) }));
     showResult();
@@ -138,7 +138,7 @@
       busy = false;
       const note = $('names-note').textContent;
       render();
-      if (note.startsWith('金箔')) $('names-note').textContent = note;
+      if (note.startsWith(_t('金箔'))) $('names-note').textContent = note;
     }
   };
   $('mode-random').onclick = () => setMode('random');

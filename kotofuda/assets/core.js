@@ -5,7 +5,7 @@
  * 同じ言葉でも版が変わると別のカードになりうるので、作ったカードには必ず版を記す。
  * 上の一式のどれかを変えて、同じ言葉から出るカードが1枚でも変わるなら、版を上げる。
  * 見た目だけの変更（枠の色・光り方）は版を上げない。 */
-const CARD_VERSION = { id: '0.26', date: '2026-12-03' };   // 0.x は試作。公開のときに 1.0 にする
+const CARD_VERSION = { id: '0.27', date: '2026-12-04' };   // 0.x は試作。公開のときに 1.0 にする
 
 /* ───────── 材料 ───────── */
 const ELEMENTS = [
@@ -174,7 +174,7 @@ const FX = {
     ['自分の火のキャラ全部のパワーをこのターンだけ+2する。', 2, '', '強化'],
   ],
   ice: [    // 止める・戻す・捨てさせる
-    ['相手のキャラを1枚、持ち主の手札に戻す。', 2.0, 'once', '戻す'],
+    ['相手のキャラを1枚、持ち主の手札に戻す。', 2.5, 'once', '戻す'],
     ['相手のコスト2以上のキャラを1枚、持ち主の手札に戻す。', 1.5, 'once', '戻す'],
     ['相手のキャラを2枚まで、持ち主の手札に戻す。', 4.5, 'once', '戻す'],
     ['相手のキャラを1枚選ぶ。それは次の相手のターン、攻撃できない。', 0.5, '', '止める'],
@@ -186,16 +186,16 @@ const FX = {
     ['自分の場の氷のキャラ1枚につき、相手のキャラを1枚選ぶ。それらは次の相手のターン、攻撃できない。', 1.5, 'once', '止める'],
   ],
   volt: [   // 強くする・速く攻める・仲間を出す
-    ['味方のキャラを1枚選ぶ。それは出したターンでも攻撃できる。', 2, 'once', '速攻'],
-    ['味方全員のパワーをこのターンだけ+1する。', 1.5, '', '強化'],
+    ['味方のキャラを1枚選ぶ。それは出したターンでも攻撃できる。', 1.5, 'once', '速攻'],
+    ['味方全員のパワーをこのターンだけ+1する。', 1, '', '強化'],
     ['このカードのパワーをこのターンだけ+3する。', 2, 'self', '強化'],
-    ['味方のキャラ1枚のパワーをこのターンだけ+2する。', 1.5, '', '強化'],
-    ['味方のキャラ1枚のパワーをこのターンだけ2倍にする。', 3, 'once', '強化'],
-    ['味方のキャラを1枚選ぶ。それはこのターン、もう1回攻撃できる。', 2, 'once', '再攻撃'],
+    ['味方のキャラ1枚のパワーをこのターンだけ+2する。', 1, '', '強化'],
+    ['味方のキャラ1枚のパワーをこのターンだけ2倍にする。', 2.5, 'once', '強化'],
+    ['味方のキャラを1枚選ぶ。それはこのターン、もう1回攻撃できる。', 1.5, 'once', '再攻撃'],
     ['味方全員は、このターンもう1回攻撃できる。', 5, 'once', '再攻撃'],
-    ['手札からコスト1のキャラを1枚、リソースを使わずに場に出す。', 2.5, 'once', '展開'],
+    ['手札からコスト1のキャラを1枚、リソースを使わずに場に出す。', 2, 'once', '展開'],
     ['山札の上から3枚を見て、コスト1のキャラを1枚場に出す。残りは山札の下に置く。', 3, 'once', '展開'],
-    ['このターン、自分が使えるリソースを1つ増やす。', 1.5, 'once', 'リソース'],
+    ['このターン、自分が使えるリソースを1つ増やす。', 1, 'once', 'リソース'],
     ['このカードの攻撃は、このターンはブロックされない。', 2.5, 'self', '直接攻撃'],
     ['自分の雷のキャラを1枚選ぶ。それはこのターン、もう1回攻撃できる。', 2, 'once', '再攻撃'],
   ],
@@ -203,9 +203,9 @@ const FX = {
     ['カードを1枚引く。', 3, '', '引く'],
     ['カードを2枚引く。', 4.5, 'once', '引く'],
     ['自分の手札が相手より少ないなら、同じ枚数になるまでカードを引く。', 4.5, 'once', '引く'],
-    ['自分のライフを1増やす。', 2, 'once', '回復'],
-    ['自分のライフを2増やす。', 3.5, 'once', '回復'],
-    ['自分の捨て札からキャラを1枚、手札に戻す。', 3.5, 'once', '回収'],
+    ['自分のライフを1増やす。', 3, 'once', '回復'],
+    ['自分のライフを2増やす。', 4.5, 'once', '回復'],
+    ['自分の捨て札からキャラを1枚、手札に戻す。', 4, 'once', '回収'],
     ['自分の捨て札からコスト1のキャラを1枚、場に出す。', 3, 'once', '展開'],
     ['山札の上から3枚を見て、1枚を手札に加える。残りは山札の下に置く。', 3.5, 'once', '引く'],
     ['味方を1枚選ぶ。それは次の相手のターン、戦いに負けても捨て札に置かれない。', 2, '', '守る'],
@@ -217,14 +217,14 @@ const FX = {
 const STATICS = [
   ['ほかの自分の{c}のキャラのパワーは+1される。', 2.5],
   ['このカードのパワーは、自分の場のほかの{c}のキャラ1枚につき+1される。', 2],
-  ['相手はこのカードから先に攻撃しなければならない。', 1.5],
+  ['相手はこのカードから先に攻撃しなければならない。', 1],
   ['このカードは、相手のカードの効果を受けない。', 2.5],
   ['このカードは、相手のターンのあいだパワーが+2される。', 2],
   ['相手のコスト1のキャラは、このカードを攻撃できない。', 1.5],
   ['このカードと戦ったキャラは、勝っても捨て札に置く。', 3.5],
-  ['このカードの攻撃は、ブロックされない。', 3.5],
+  ['このカードの攻撃は、ブロックされない。', 3],
   ['速攻（このカードは、出したターンから攻撃できる）。', 2],
-  ['ダブルアタック（このカードがライフを攻撃すると、ライフを2減らす）。', 3.5],
+  ['ダブルアタック（このカードがライフを攻撃すると、ライフを2減らす）。', 3],
   ['このカードは、1ターンに2回攻撃できる。', 3.5],
   ['自分が1ターンに使えるリソースは1つ増える。', 3],
 ];
@@ -262,9 +262,9 @@ const rarityOf = t => t < 1 ? 'N' : t < 2 ? 'R' : t < 3 ? 'SR' : t < 5 ? 'SSR' :
 //   コストの点・レア度の区切り・合計点の幅のどれも、キャラとは別に持つ
 const CHAR_COST = { 1: 3, 2: 6, 3: 8 };   // キャラのコストの点。小さいほど、そのコストのパワーが低くなる
 // 色ごとの調整（キャラだけ）。+ならその色のキャラはパワーが高くなり、-なら低くなる。効果の点と呪文は変えない
-const COLOR_ADJ = { fire: -1, ice: -2, volt: 1, light: 1.5 };
+const COLOR_ADJ = { fire: -1.5, ice: -1, volt: 1.5, light: 0 };
 // 呪文の色ごとの調整。効果の点が小さい色は、呪文のコストの点を下げる（そうしないと高いレア度に届かない）
-const SPELL_ADJ = { fire: -1, ice: -3, volt: -2, light: 0 };
+const SPELL_ADJ = { fire: -0.5, ice: -3, volt: -3, light: 0 };
 const SPELL_COST = { 1: 4.5, 2: 7, 3: 9.5 };
 const SPELL_TARGET = { N: 0.25, R: 1.25, SR: 2.25, SSR: 3.25, UR: 5 }, SPELL_MIN = 0, SPELL_MAX = 4;   // 呪文のコストの点（キャラは コスト×3）
 const BUDGET = { 1: 3.2, 2: 5.8, 3: 8.8 }, PMIN = { 1: 1, 2: 2, 3: 4 }, PMAX = { 1: 3, 2: 5, 3: 8 };
@@ -301,20 +301,32 @@ function rng(seed){ let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 // 名前に言葉が入っていればそれを選ぶ。なければ数字で選ぶ
 // 照合用にそろえる: 全角半角・大文字小文字をそろえ、カタカナをひらがなに直す
-const fold = t => t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+// 英字のアクセント（é ñ ç ü など）は外す（日本語の濁点には触らない）
+const fold = t => t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+  .replace(/[à-öø-ÿœ]/g, ch => ch === 'œ' ? 'oe' : ch.normalize('NFD')[0]);
+// 英字の言葉は、語の切れ目で当てる（「cat」が「category」に当たらないように）。複数形の s・es も当てる
+const LATIN = /^[a-z0-9][a-z0-9 '-]*$/;
+const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const latinRe = w => new RegExp(`(?:^|[^a-z0-9])${escRe(w)}(?:e?s)?(?![a-z0-9])`);
+// 言葉が入力に入っているか（英字は語の切れ目、ほかは含まれていれば当たり）
+const hasWord = (f, w, re) => re ? re.test(f) : f.includes(w);
 // 辞書（dict.js）を「言葉 → 材料の記号」の表にしておく
 const DICT = {};
-for (const [axis, groups] of Object.entries(window.CARD_DICT || {})) {
-  DICT[axis] = [];
-  for (const [id, words] of Object.entries(groups)) for (const w of words.split(/\s+/).filter(Boolean)) DICT[axis].push([fold(w), id]);
-  DICT[axis].sort((x, y) => y[0].length - x[0].length);     // 長い言葉を先に見る
+// 日本語の辞書（CARD_DICT）に、ほかの言語の辞書（CARD_DICT_INTL・言葉は「,」で区切る）を足す
+for (const src of [window.CARD_DICT || {}, window.CARD_DICT_INTL || {}]) for (const [axis, groups] of Object.entries(src)) {
+  DICT[axis] = DICT[axis] || [];
+  const sep = src === window.CARD_DICT ? /\s+/ : /\s*,\s*/;
+  for (const [id, words] of Object.entries(groups)) for (const w of words.split(sep).filter(Boolean)) {
+    const f = fold(w); DICT[axis].push([f, id, LATIN.test(f) ? latinRe(f) : null]);
+  }
 }
+for (const axis in DICT) DICT[axis].sort((x, y) => y[0].length - x[0].length);     // 長い言葉を先に見る
 // 材料を1つ選ぶ。入力に辞書の言葉が入っていればそれ（いちばん長い言葉）。なければ名前の数字で選ぶ
 function byWord(name, list, r, axis){
   const f = fold(name);
   const fallback = pick(r, list);           // 乱数は必ず1回使う（結果を安定させる）
-  for (const [w, id] of (DICT[axis] || [])) {
-    if (!f.includes(w)) continue;
+  for (const [w, id, re] of (DICT[axis] || [])) {
+    if (!hasWord(f, w, re)) continue;
     const item = list.find(x => x.id === id);
     if (item) return { item, matched: true, word: w };
   }
@@ -331,11 +343,15 @@ const HANDLE_RE = /^[A-Za-z0-9_.@-]+$/;
 const THING_KEYS = ['曜日','残業','締切','締め切り','眠気','寝坊','二度寝','休日','連休','給料日','月末','満員電車','会議',
   '愛','夢','希望','絶望','勇気','時間','魔法','呪い','奇跡','運命','約束','沈黙','ため息','深呼吸','乾杯','拍手','笑顔','涙',
   '雨','雪','風','嵐','雷鳴','夕焼け','朝焼け','流れ星','オーロラ','虹'];
+// ほかの言語の「技・ものごと」の言葉（dict.js の CARD_SPELL_INTL・「,」で区切る）
+const SPELL_INTL = (window.CARD_SPELL_INTL || '').split(/\s*,\s*/).filter(Boolean).map(w => { const f = fold(w); return [f, LATIN.test(f) ? latinRe(f) : null]; });
 function guessSpell(name, creatureWord, sceneWord){
-  if (PERSON_RE.test(name) || HANDLE_RE.test(name)) return false;
+  // ID らしい名前（英数字だけで、数字や _ . @ を含む）はキャラ。英字だけの言葉は、ほかの言語の言葉として見る
+  if (PERSON_RE.test(name) || (HANDLE_RE.test(name) && /[0-9_.@]/.test(name))) return false;
   if (creatureWord) return false;
-  if (sceneWord && sceneWord.length / [...fold(name)].length >= 0.6) return true;
-  return SPELL_KEYS.some(k => name.includes(k)) || THING_KEYS.some(k => name.includes(k));
+  const f = fold(name);
+  if (sceneWord && sceneWord.length / [...f].length >= 0.6) return true;
+  return SPELL_KEYS.some(k => name.includes(k)) || THING_KEYS.some(k => name.includes(k)) || SPELL_INTL.some(([w, re]) => hasWord(f, w, re));
 }
 const CHARA_CATS = ['動物','モンスター','人','もの'], SPELL_CATS = ['自然','宇宙','魔法'];
 const BG_CAT = { sea:'自然', mountain:'自然', forest:'自然', storm:'自然', starsky:'宇宙', moon:'宇宙', planet:'宇宙', meteor:'宇宙', flame:'魔法', light:'魔法', time:'魔法', dream:'魔法', sky:'自然', snow:'自然', flower:'自然', river:'自然', volcano:'自然', desert:'自然', sun:'宇宙', nebula:'宇宙', blackhole:'宇宙', ice:'魔法', thunder:'魔法', dark:'魔法' };
@@ -499,4 +515,6 @@ function makeCard(raw){
     fit: tonedSub, tbg, ver: CARD_VERSION.id };
 }
 
-window.CardCore = { CARD_VERSION, seedOf, makeCard };
+// TEXT: 訳の型を作るための元の文（assets/cardtext.js・tools/i18n-check.js が使う。カードの中身には関係しない）
+window.CardCore = { CARD_VERSION, seedOf, makeCard,
+  TEXT: { ELEMENTS, SUBJECTS, TONES, TONED_BGS, BACKGROUNDS, TIMINGS, CONDS, PAYS, FX, STATICS, TRIBE_STATICS, TRIBE_COND, DEMERITS, ALTS, FLAVORS, TONE_FLAVORS } };

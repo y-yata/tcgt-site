@@ -170,16 +170,16 @@
   function deckProblems(d) {
     const problems = [];
     const n = deckCount(d);
-    if (n !== DECK_SIZE) problems.push(`${DECK_SIZE}枚にしてください（いま${n}枚）`);
+    if (n !== DECK_SIZE) problems.push(_t('{a}枚にしてください（いま{b}枚）', { a: DECK_SIZE, b: n }));
     const ur = Object.keys(d.list).filter(name => cardOf(name).rarity === 'UR');
-    if (ur.length > MAX_UR_KINDS) problems.push('UR は1種類までです');
+    if (ur.length > MAX_UR_KINDS) problems.push(_t('UR は1種類までです'));
     return problems;
   }
   /** そのカードをもう1枚入れられるか。入れられないときは理由 */
   function addBlock(d, name) {
-    if ((d.list[name] || 0) >= MAX_SAME) return '同じ名前は2枚までです';
-    if (deckCount(d) >= DECK_SIZE) return 'デッキは20枚までです';
-    if (cardOf(name).rarity === 'UR' && Object.keys(d.list).some(x => x !== name && cardOf(x).rarity === 'UR')) return 'UR は1種類までです';
+    if ((d.list[name] || 0) >= MAX_SAME) return _t('同じ名前は2枚までです');
+    if (deckCount(d) >= DECK_SIZE) return _t('デッキは20枚までです');
+    if (cardOf(name).rarity === 'UR' && Object.keys(d.list).some(x => x !== name && cardOf(x).rarity === 'UR')) return _t('UR は1種類までです');
     return '';
   }
   function setCount(id, name, count) {
@@ -191,7 +191,7 @@
   }
   function createDeck(name, list = {}) {
     if (state.decks.length >= MAX_DECKS) return null;
-    const d = { id: newId(), name: name || `デッキ${state.decks.length + 1}`, list: { ...list } };
+    const d = { id: newId(), name: name || _t('デッキ{n}', { n: state.decks.length + 1 }), list: { ...list } };
     state.decks.push(d);
     write();
     return d;

@@ -16,9 +16,10 @@
     const kind = day % 3;
     const subject = SUBJECTS[(day * 7) % SUBJECTS.length];
     const color = COLORS[Math.floor(day / 3) % COLORS.length];
-    if (kind === 0) return { subject, text: `「${subject}」が出る言葉を見つけよう` };
-    if (kind === 1) return { subject, color, text: `${color}の「${subject}」が出る言葉を見つけよう` };
-    return { spell: true, color, text: `${color}の呪文になる言葉を見つけよう` };
+    const L = v => window.I18N ? I18N.slot(v) : v;
+    if (kind === 0) return { subject, text: _t('「{x}」が出る言葉を見つけよう', { x: L(subject) }) };
+    if (kind === 1) return { subject, color, text: _t('{c}の「{x}」が出る言葉を見つけよう', { c: L(color), x: L(subject) }) };
+    return { spell: true, color, text: _t('{c}の呪文になる言葉を見つけよう', { c: L(color) }) };
   }
   function matches(theme, card) {
     if (theme.color && card.el.item.label !== theme.color) return false;
@@ -32,16 +33,16 @@
     const out = [];
     const theme = themeOf(m.daily.date);
     out.push({ id: 'theme', daily: true, title: theme.text, reward: REWARD.theme, now: m.daily.done ? 1 : 0, max: 1, claimed: m.daily.claimed,
-      note: m.daily.done ? `「${m.daily.done}」で達成しました` : '「作る」か「10連 → 名前を入れる」で、初めての言葉を入れて見つけます' });
+      note: m.daily.done ? _t('「{name}」で達成しました', { name: m.daily.done }) : _t('「作る」か「10連 → 名前を入れる」で、初めての言葉を入れて見つけます') });
     const once = (id, title, now, max, note = '') => out.push({ id, title, reward: REWARD[id.split(':')[0]], now: Math.min(now, max), max, claimed: m.claimed.includes(id), note });
     // デッキは、決まりに合う20枚で達成。それまでは、いちばん進んでいるデッキの枚数
     const decked = Store.decks().some(d => !Store.deckProblems(d).length);
-    once('firstDeck', 'はじめてデッキを組む', decked ? Store.DECK_SIZE : Math.min(Store.DECK_SIZE - 1, Math.max(0, ...Store.decks().map(Store.deckCount))), Store.DECK_SIZE);
-    for (const d of window.CpuDecks) once('beat:' + d.id, `「${d.name}」に勝つ（ふつう以上）`, m.beat.includes(d.id + ':normal') || m.beat.includes(d.id + ':hard') ? 1 : 0, 1);
-    once('allHard', 'コンセプトデッキ全部に「つよい」で勝つ', window.CpuDecks.filter(d => m.beat.includes(d.id + ':hard')).length, window.CpuDecks.length);
+    once('firstDeck', _t('はじめてデッキを組む'), decked ? Store.DECK_SIZE : Math.min(Store.DECK_SIZE - 1, Math.max(0, ...Store.decks().map(Store.deckCount))), Store.DECK_SIZE);
+    for (const d of window.CpuDecks) once('beat:' + d.id, _t('「{name}」に勝つ（ふつう以上）', { name: _t(d.name) }), m.beat.includes(d.id + ':normal') || m.beat.includes(d.id + ':hard') ? 1 : 0, 1);
+    once('allHard', _t('コンセプトデッキ全部に「つよい」で勝つ'), window.CpuDecks.filter(d => m.beat.includes(d.id + ':hard')).length, window.CpuDecks.length);
     const n = Store.cards().length;
-    once('cards50', 'カードを50枚集める', n, 50);
-    once('cards200', 'カードを200枚集める', n, 200);
+    once('cards50', _t('カードを{n}枚集める', { n: 50 }), n, 50);
+    once('cards200', _t('カードを{n}枚集める', { n: 200 }), n, 200);
     // 受け取ったものは、あとから条件を外れても達成のまま
     return out.map(x => ({ ...x, now: x.claimed ? x.max : x.now, done: x.claimed || x.now >= x.max }));
   }

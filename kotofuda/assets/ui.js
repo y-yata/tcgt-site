@@ -15,10 +15,10 @@
    */
   function chipFilter(host, groups, onChange, toggleIn = null) {
     const on = Object.fromEntries(groups.map(g => [g.key, new Set()]));
-    const clear = el('button', { type: 'button', className: 'chipclear', textContent: '外す', hidden: true });
+    const clear = el('button', { type: 'button', className: 'chipclear', textContent: _t('外す'), hidden: true });
     // たたむボタン（toggleIn の中に置く）。ふだんは閉じて、選んでいる数だけ見せる
     const badge = el('b', { className: 'chipcount', hidden: true });
-    const toggle = el('button', { type: 'button', className: 'chiptoggle' }, el('span', { textContent: '絞り込み' }), badge);
+    const toggle = el('button', { type: 'button', className: 'chiptoggle' }, el('span', { textContent: _t('絞り込み') }), badge);
     host.id = host.id || 'chipf-' + Math.random().toString(36).slice(2, 7);
     toggle.setAttribute('aria-controls', host.id);
     const open = v => { host.hidden = !v; toggle.setAttribute('aria-expanded', String(v)); };
@@ -62,13 +62,13 @@
   }
   /** カードの絞り込みでいつも使う選択肢 */
   const CHIP_GROUPS = {
-    rarity: { key: 'rarity', label: 'レア度', opts: [
+    rarity: { key: 'rarity', label: _t('レア度'), opts: [
       { v: 'N', t: 'N', dot: '#b9bcc4' }, { v: 'R', t: 'R', dot: '#5b6372' }, { v: 'SR', t: 'SR', dot: '#d6a531' },
       { v: 'SSR', t: 'SSR', dot: 'linear-gradient(135deg,#ffe27a,#ff8bd0,#7ad7ff)' }, { v: 'UR', t: 'UR', dot: 'linear-gradient(135deg,#0c0a06,#ffe9a0 45%,#b8861b 60%,#0c0a06)' }] },
-    cost: { key: 'cost', label: 'コスト', opts: [{ v: 1, t: '1' }, { v: 2, t: '2' }, { v: 3, t: '3' }] },
-    color: { key: 'color', label: '色', opts: [
-      { v: '火', t: '火', dot: '#d2553a' }, { v: '氷', t: '氷', dot: '#3a8fd2' }, { v: '雷', t: '雷', dot: '#c9a21a' }, { v: '光', t: '光', dot: '#8a63d6' }] },
-    kind: { key: 'kind', label: '種類', opts: [{ v: 'chara', t: 'キャラ' }, { v: 'spell', t: '呪文' }] },
+    cost: { key: 'cost', label: _t('コスト'), opts: [{ v: 1, t: '1' }, { v: 2, t: '2' }, { v: 3, t: '3' }] },
+    color: { key: 'color', label: _t('色'), opts: [
+      { v: '火', t: _t('火'), dot: '#d2553a' }, { v: '氷', t: _t('氷'), dot: '#3a8fd2' }, { v: '雷', t: _t('雷'), dot: '#c9a21a' }, { v: '光', t: _t('光'), dot: '#8a63d6' }] },
+    kind: { key: 'kind', label: _t('種類'), opts: [{ v: 'chara', t: _t('キャラ') }, { v: 'spell', t: _t('呪文') }] },
   };
   /** 選択肢に合うカードか */
   const chipMatch = (f, c) => f.has('rarity', c.rarity) && f.has('cost', c.cost) && f.has('color', c.el.item.label) && f.has('kind', c.isSpell ? 'spell' : 'chara');
@@ -82,17 +82,17 @@
     const icon = el('img', { className: 'tcgticon', src: 'assets/tcgt-icon.webp', alt: '', width: 44, height: 44, loading: 'lazy' });
     // できること（配信中の版にあるものだけ）。押すと、その機能のガイドへ
     const G = 'https://aiyabane.com/tcg-t/guide/';
-    const feats = [['一人回し', G + 'solo/'], ['対戦の記録', G + 'records/'], ['勝率のダッシュボード', G + 'records/#dashboard'], ['相性表', G + 'records/#matrix']];
+    const feats = [[_t('一人回し'), G + 'solo/'], [_t('対戦の記録'), G + 'records/'], [_t('勝率のダッシュボード'), G + 'records/#dashboard'], [_t('相性表'), G + 'records/#matrix']];
     return el('aside', { className: 'tcgtcard' + (compact ? ' compact' : '') }, icon,
       el('div', { className: 'tcgtbody' },
-        el('p', { className: 'tcgthead' }, el('b', { textContent: 'TCG-T' }), el('span', { textContent: 'カードゲームのアプリ（iPhone・Android）' })),
+        el('p', { className: 'tcgthead' }, el('b', { textContent: 'TCG-T' }), el('span', { textContent: _t('カードゲームのアプリ（iPhone・Android）') })),
         el('p', { className: 'tcgtlead', textContent: lead }),
         el('ul', { className: 'tcgtfeats' }, ...feats.map(([t, href]) => el('li', {}, ext(href, t)))),
-        el('p', { className: 'tcgtlinks' }, ext(TCGT.ios, 'App Store'), ext(TCGT.android, 'Google Play'), ext(TCGT.about, 'くわしく', 'more'))));
+        el('p', { className: 'tcgtlinks' }, ext(TCGT.ios, 'App Store'), ext(TCGT.android, 'Google Play'), ext(TCGT.about, _t('くわしく'), 'more'))));
   }
   const button = (text, onclick, className = '') => el('button', { type: 'button', textContent: text, onclick, className });
 
-  const describe = c => `${c.name} ${c.rarity} コスト${c.cost}${c.isSpell ? ' 呪文' : ' パワー' + c.power} ${c.text || '効果なし'}`;
+  const describe = c => _t('{name} {r} コスト{n}', { name: c.name, r: c.rarity, n: c.cost }) + ' ' + (c.isSpell ? _t('呪文') : _t('パワー') + c.power) + ' ' + (c.text ? (window.CardText ? CardText.joined(c.text) : c.text) : _t('効果なし'));
 
   /* ── カードの絵。大きい絵は毎回描き、一覧の小さい絵は描いたものを使い回す ── */
   async function fullCanvas(card) {
@@ -148,7 +148,7 @@
   function modal(...children) {
     const dialog = el('dialog', { className: 'modal' });
     const close = () => { dialog.close(); dialog.remove(); };
-    dialog.append(el('div', { className: 'modal-body' }, ...children, button('閉じる', close, 'wide close')));
+    dialog.append(el('div', { className: 'modal-body' }, ...children, button(_t('閉じる'), close, 'wide close')));
     dialog.addEventListener('click', e => { if (e.target === dialog) close(); });
     dialog.addEventListener('cancel', e => { e.preventDefault(); close(); });
     document.body.append(dialog);
@@ -188,17 +188,17 @@
 
   /** 画像の保存・共有・X への投稿のボタン */
   function shareButtons(card, status) {
-    const text = `「${card.name}」のカードは ${card.rarity} でした`;
-    const post = el('a', { className: 'button', target: '_blank', rel: 'noopener', textContent: 'X に投稿する',
+    const text = _t('「{name}」のカードは {r} でした', { name: card.name, r: card.rarity });
+    const post = el('a', { className: 'button', target: '_blank', rel: 'noopener', textContent: _t('X に投稿する'),
       href: 'https://x.com/intent/post?text=' + encodeURIComponent(`${text}\n#${window.SITE.hashtag}`) + '&url=' + encodeURIComponent(shareUrl(card)) });
-    const share = canShareFiles && button('画像つきで共有', async () => {
+    const share = canShareFiles && button(_t('画像つきで共有'), async () => {
       try {
         const file = new File([await pngBlob(card)], fileName(card), { type: 'image/png' });
         await navigator.share({ files: [file], text: `${text} #${window.SITE.hashtag}\n${shareUrl(card)}` });
-      } catch (e) { if (e.name !== 'AbortError') status('共有できませんでした。「画像を保存」を使ってください。'); }
+      } catch (e) { if (e.name !== 'AbortError') status(_t('共有できませんでした。「画像を保存」を使ってください。')); }
     });
     // 非公開ページの URL は、投稿しても他の人が開けないので、投稿のボタンは出さない
-    return [share, button('画像を保存', async () => download(await pngBlob(card), fileName(card))), !hosted && post].filter(Boolean);
+    return [share, button(_t('画像を保存'), async () => download(await pngBlob(card), fileName(card))), !hosted && post].filter(Boolean);
   }
 
   const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

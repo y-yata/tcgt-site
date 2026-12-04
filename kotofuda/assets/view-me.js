@@ -22,27 +22,27 @@
   function renderBackup() {
     const t = Store.backedUp();
     const d = t && new Date(t);
-    $('me-backup-last').textContent = t ? `最後に控えた日: ${d.getMonth() + 1}月${d.getDate()}日（${daysSince(t) ? daysSince(t) + '日前' : '今日'}）` : 'まだ控えていません。';
+    $('me-backup-last').textContent = t ? _t('最後に控えた日: {date}（{ago}）', { date: d.toLocaleDateString(I18N.lang, { month: 'long', day: 'numeric' }), ago: daysSince(t) ? _t('{n}日前', { n: daysSince(t) }) : _t('今日') }) : _t('まだ控えていません。');
     $('me-backup-warn').hidden = !backupStale();
-    $('me-backup-warn').textContent = t ? `最後に控えてから ${daysSince(t)} 日たっています。そのあと増えたカードは、控えに入っていません。` : 'まだ一度も控えていません。ブラウザのデータが消えると、カードもなくなります。';
+    $('me-backup-warn').textContent = t ? _t('最後に控えてから {n} 日たっています。そのあと増えたカードは、控えに入っていません。', { n: daysSince(t) }) : _t('まだ一度も控えていません。ブラウザのデータが消えると、カードもなくなります。');
   }
   const say = text => { $('transfer-status').textContent = text; };
   $('code-make').onclick = () => {
-    if (!Store.cards().length) { say('まだカードがありません。'); return; }
+    if (!Store.cards().length) { say(_t('まだカードがありません。')); return; }
     $('code-out').value = Transfer.encode(Store.cards(), Store.decks(), Store.gold(), Store.missionState());
     $('code-out').hidden = false; $('code-tools').hidden = false;
-    say(`カード${Store.cards().length}枚とデッキ${Store.decks().length}個のコードです。コピーするか、ファイルに保存して控えてください。`);
+    say(_t('カード{a}枚とデッキ{b}個のコードです。コピーするか、ファイルに保存して控えてください。', { a: Store.cards().length, b: Store.decks().length }));
   };
   // コピーか保存をしたら「控えた」と覚える（作っただけでは覚えない）
   $('code-copy').onclick = async () => {
-    try { await navigator.clipboard.writeText($('code-out').value); Store.markBackedUp(); say('コピーしました。メモなどに貼って残してください。'); }
-    catch (e) { $('code-out').select(); say('コピーできませんでした。文字を選んでコピーしてください。'); }
+    try { await navigator.clipboard.writeText($('code-out').value); Store.markBackedUp(); say(_t('コピーしました。メモなどに貼って残してください。')); }
+    catch (e) { $('code-out').select(); say(_t('コピーできませんでした。文字を選んでコピーしてください。')); }
   };
-  $('code-save').onclick = () => { download(new Blob([$('code-out').value], { type: 'text/plain' }), 'kotofuda-cards.txt'); Store.markBackedUp(); say('ファイルに保存しました。'); };
+  $('code-save').onclick = () => { download(new Blob([$('code-out').value], { type: 'text/plain' }), 'kotofuda-cards.txt'); Store.markBackedUp(); say(_t('ファイルに保存しました。')); };
 
   function apply(result) {
     const { added, decks } = Store.merge(result.cards, result.decks, result.looks, result.gold, result.mission, result.favs || []);
-    say(`読み込みました: 新しいカード${added}枚・デッキ${decks}個` + (result.skipped ? `（読めなかったもの ${result.skipped}件）` : '') + `。もう持っているカードはそのままです。`);
+    say(_t('読み込みました: 新しいカード{a}枚・デッキ{b}個', { a: added, b: decks }) + (result.skipped ? _t('（読めなかったもの {n}件）', { n: result.skipped }) : '') + _t('。もう持っているカードはそのままです。'));
   }
   $('code-load').onclick = () => {
     try { apply(Transfer.decode($('code-in').value)); $('code-in').value = ''; }
@@ -52,11 +52,11 @@
     const file = e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    if (file.size > 80 * 1024 * 1024) { say('ファイルが大きすぎます。'); return; }
-    say('読み込んでいます…');
+    if (file.size > 80 * 1024 * 1024) { say(_t('ファイルが大きすぎます。')); return; }
+    say(_t('読み込んでいます…'));
     try {
       apply(/\.zip$/i.test(file.name) ? await Transfer.readZip(await file.arrayBuffer()) : Transfer.decode(await file.text()));
-    } catch (err) { say(err.message || '読み込めませんでした。'); }
+    } catch (err) { say(err.message || _t('読み込めませんでした。')); }
   };
 
   /* ── 数とレア度 ── */
@@ -178,12 +178,12 @@
     const name = myName();
     const face = name ? [...name][0] : '？';
     $('me-face').textContent = face; $('me-chip-face').textContent = face;
-    $('me-name').textContent = name || (account.inside ? 'ななし' : 'ゲスト');
+    $('me-name').textContent = name || (account.inside ? _t('ななし') : _t('ゲスト'));
     const sync = window.Sync ? window.Sync.status() : 'off';
-    $('me-who').textContent = !account.inside ? 'ログインなし・カードはこの端末に保存'
-      : { ok: 'ログイン中・カードはアカウントに保存', busy: 'ログイン中・カードを合わせています…', error: 'ログイン中・カードを送れませんでした（あとでまた試します）' }[sync] || 'ログイン中';
+    $('me-who').textContent = !account.inside ? _t('ログインなし・カードはこの端末に保存')
+      : { ok: _t('ログイン中・カードはアカウントに保存'), busy: _t('ログイン中・カードを合わせています…'), error: _t('ログイン中・カードを送れませんでした（あとでまた試します）') }[sync] || _t('ログイン中');
     $('me-account').hidden = !account.inside;
-    $('me-login-line').textContent = account.inside ? `ログイン中: ${account.email || 'Google か Apple'}` : '';
+    $('me-login-line').textContent = account.inside ? _t('ログイン中: {x}', { x: account.email || _t('Google か Apple') }) : '';
     $('me-rank-in').hidden = !account.inside; $('me-rank-out').hidden = account.inside;
     if (document.activeElement !== $('me-name-in')) $('me-name-in').value = name;
   }
@@ -194,20 +194,20 @@
     renderWho();
   }
   async function loadRank() {
-    $('me-rank').replaceChildren(el('span', { className: 'small', textContent: '読み込んでいます…' }));
+    $('me-rank').replaceChildren(el('span', { className: 'small', textContent: _t('読み込んでいます…') }));
     const p = await window.Online.ranking();
-    if (!p.ok) { $('me-rank').replaceChildren(el('span', { className: 'small', textContent: 'ランキングを読み込めませんでした。' })); return; }
+    if (!p.ok) { $('me-rank').replaceChildren(el('span', { className: 'small', textContent: _t('ランキングを読み込めませんでした。') })); return; }
     $('me-rank').classList.toggle('has', !!p.me);
     $('me-rank').replaceChildren(...(p.me
       ? window.BattleView.rankCard(p.me, p.total)
-      : [el('span', { textContent: account.inside ? 'ランクマッチで1戦すると、順位がつきます（レートは 1500 から）。' : `いま ${p.total}人が載っています。ログインして1戦すると、あなたの順位とレートが出ます。` })]));
+      : [el('span', { textContent: account.inside ? _t('ランクマッチで1戦すると、順位がつきます（レートは 1500 から）。') : _t('いま {n}人が載っています。ログインして1戦すると、あなたの順位とレートが出ます。', { n: p.total }) })]));
   }
   $('me-name-in').onchange = () => {
     const n = $('me-name-in').value.normalize('NFKC').trim().slice(0, 12);
     keep(NAME_KEY, n); $('me-name-in').value = n;
     if ($('online-name')) $('online-name').value = n;   // 対戦の画面の欄もそろえる
     renderWho();
-    $('me-msg').textContent = '名前を変えました。次の対戦から使います。';
+    $('me-msg').textContent = _t('名前を変えました。次の対戦から使います。');
   };
   $('me-login').onclick = () => window.BattleView.openRank(true);
   $('me-rank-open').onclick = () => window.BattleView.openRank(false);
@@ -215,22 +215,22 @@
   $('me-stats').onclick = () => window.BattleView.stats();
   $('me-logout').onclick = async () => {
     await window.Online.logout();
-    $('me-msg').textContent = 'ログアウトしました。';
+    $('me-msg').textContent = _t('ログアウトしました。');
     await window.BattleView.refreshAccount();
     await loadAccount(); loadRank();
   };
   if (window.Sync) window.Sync.watch(() => { if (account.known) renderWho(); });
   $('me-forget').onclick = async () => {
-    if (!confirm('ランクマッチのレート・戦績、相手に見せる名前、アカウントに預けたカードとデッキを、サーバーから消します。元に戻せません（この端末のカードとデッキは残ります）。よろしいですか？')) return;
+    if (!confirm(_t('ランクマッチのレート・戦績、相手に見せる名前、アカウントに預けたカードとデッキを、サーバーから消します。元に戻せません（この端末のカードとデッキは残ります）。よろしいですか？'))) return;
     $('me-forget').disabled = true;
     const r = await window.Online.forget();
     $('me-forget').disabled = false;
-    $('me-msg').textContent = r.ok ? 'サーバーのデータを消しました。' : r.message;
+    $('me-msg').textContent = r.ok ? _t('サーバーのデータを消しました。') : I18N.tpl(r.message);
     if (r.ok) { if (window.Sync) await window.Sync.stop(); window.BattleView.refreshAccount(); loadRank(); }
   };
 
   /* ── アプリの紹介（いちばん下） ── */
-  $('me-promo').append(window.UI.tcgtCard('カードとデッキは、「カード」「デッキ」の画面から ZIP にしてアプリへ。紙のカードゲームの対戦も記録して、勝率や相性をまとめて見られます。', { compact: true }));
+  $('me-promo').append(window.UI.tcgtCard(_t('カードとデッキは、「カード」「デッキ」の画面から ZIP にしてアプリへ。紙のカードゲームの対戦も記録して、勝率や相性をまとめて見られます。'), { compact: true }));
 
   /* ── 設定 ── */
   $('me-auto').onchange = () => window.Scenes.setAuto($('me-auto').checked);

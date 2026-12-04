@@ -19,7 +19,7 @@
       const hint = el('p', { className: 'hint', role: 'status' });
       let done = false;
       const finish = () => { if (done) return; done = true; dialog.close(); dialog.remove(); resolve(); };
-      const skip = button(cards.length > 1 ? 'まとめて見る' : '演出を飛ばす', finish, 'skip');
+      const skip = button(cards.length > 1 ? _t('まとめて見る') : _t('演出を飛ばす'), finish, 'skip');
       dialog.append(stage, hint, skip);
       dialog.addEventListener('cancel', e => { e.preventDefault(); finish(); });
       document.body.append(dialog);
@@ -32,9 +32,9 @@
 
       const pack = el('button', { type: 'button', className: 'pack' },
         el('span', { className: 'pack-top' }), el('span', { className: 'pack-body' }));
-      pack.setAttribute('aria-label', 'パックを開ける');
+      pack.setAttribute('aria-label', _t('パックを開ける'));
       stage.append(pack);
-      hint.textContent = '袋をタップして開ける';
+      hint.textContent = _t('袋をタップして開ける');
       pack.focus();
 
       pack.onclick = async () => {
@@ -57,10 +57,10 @@
         if (i + 1 < cards.length) face(i + 1);
         const flip = el('button', { type: 'button', className: 'flip enter', dataset: { r: card.rarity } },
           el('span', { className: 'side back' }), el('span', { className: 'side front cardwrap', dataset: { r: window.UI.lookRarity(card) } }, canvas));
-        flip.setAttribute('aria-label', `${i + 1}枚目をめくる`);
+        flip.setAttribute('aria-label', _t('{n}枚目をめくる', { n: i + 1 }));
         stage.replaceChildren(el('span', { className: 'aura', dataset: { r: card.rarity } }), flip);
         const count = cards.length > 1 ? `${i + 1} / ${cards.length}　` : '';
-        hint.textContent = showNames ? `${count}「${card.name}」のカードは…（タップでめくる）` : `${count}タップでめくる`;
+        hint.textContent = count + (showNames ? _t('「{name}」のカードは…（タップでめくる）', { name: card.name }) : _t('タップでめくる'));
         flip.focus();
         let opened = false;
         flip.onclick = async () => {
@@ -70,8 +70,8 @@
             if (LEVEL[card.rarity] >= 3) { flip.classList.add('charge'); await wait(card.rarity === 'UR' ? 1100 : 700); flip.classList.remove('charge'); }
             flip.classList.add('open'); stage.classList.add('revealed');
             stage.dataset.r = card.rarity;
-            flip.setAttribute('aria-label', `${card.name} ${card.rarity}。次へ`);
-            hint.textContent = `${card.rarity}　${card.name}（タップで${i + 1 < cards.length ? '次へ' : '閉じる'}）`;
+            flip.setAttribute('aria-label', _t('{name} {r}。次へ', { name: card.name, r: card.rarity }));
+            hint.textContent = (i + 1 < cards.length ? _t('{r}　{name}（タップで次へ）', { name: card.name, r: card.rarity }) : _t('{r}　{name}（タップで閉じる）', { name: card.name, r: card.rarity }));
           } else {
             stage.classList.remove('revealed'); delete stage.dataset.r;
             if (i + 1 < cards.length) reveal(i + 1); else finish();

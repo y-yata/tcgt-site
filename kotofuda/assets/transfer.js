@@ -32,10 +32,10 @@
 
   function decode(raw) {
     const code = String(raw).replace(/\s+/g, '');
-    if (!code.startsWith(PREFIX) || code.length > MAX_CODE) throw new Error('ことふだコードではありません');
+    if (!code.startsWith(PREFIX) || code.length > MAX_CODE) throw new Error(_t('ことふだコードではありません'));
     let data;
-    try { data = JSON.parse(fromBase64(code.slice(PREFIX.length))); } catch (e) { throw new Error('コードが途中で切れているか、こわれています'); }
-    if (!data || !Array.isArray(data.c)) throw new Error('コードがこわれています');
+    try { data = JSON.parse(fromBase64(code.slice(PREFIX.length))); } catch (e) { throw new Error(_t('コードが途中で切れているか、こわれています')); }
+    if (!data || !Array.isArray(data.c)) throw new Error(_t('コードがこわれています'));
     let skipped = 0;
     const names = data.c.map(x => {
       if (Array.isArray(x) && usableName(x[0]) && usableVersion(x[1])) return x[0];
@@ -58,12 +58,12 @@
     const v = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
     let end = -1;
     for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { end = i; break; }
-    if (end < 0) throw new Error('ZIP ではないようです');
+    if (end < 0) throw new Error(_t('ZIP ではないようです'));
     const count = v.getUint16(end + 10, true);
     let p = v.getUint32(end + 16, true);
     const map = new Map();
     for (let i = 0; i < count; i++) {
-      if (v.getUint32(p, true) !== 0x02014b50) throw new Error('ZIP がこわれています');
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error(_t('ZIP がこわれています'));
       const nameLen = v.getUint16(p + 28, true);
       const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nameLen));
       map.set(name, { method: v.getUint16(p + 10, true), size: v.getUint32(p + 20, true), full: v.getUint32(p + 24, true), local: v.getUint32(p + 42, true) });
@@ -72,11 +72,11 @@
     return { v, map };
   }
   async function readText(buf, v, e) {
-    if (e.full > MAX_ENTRY) throw new Error('ZIP の中のファイルが大きすぎます');
+    if (e.full > MAX_ENTRY) throw new Error(_t('ZIP の中のファイルが大きすぎます'));
     const start = e.local + 30 + v.getUint16(e.local + 26, true) + v.getUint16(e.local + 28, true);
     const data = buf.subarray(start, start + e.size);
     if (e.method === 0) return new TextDecoder().decode(data);
-    if (e.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error('このブラウザでは、この ZIP を開けません');
+    if (e.method !== 8 || typeof DecompressionStream === 'undefined') throw new Error(_t('このブラウザでは、この ZIP を開けません'));
     const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     const reader = stream.getReader(), chunks = [];
     let total = 0;
@@ -84,7 +84,7 @@
       const { done, value } = await reader.read();
       if (done) break;
       total += value.length;
-      if (total > MAX_ENTRY) { reader.cancel(); throw new Error('ZIP の中のファイルが大きすぎます'); }
+      if (total > MAX_ENTRY) { reader.cancel(); throw new Error(_t('ZIP の中のファイルが大きすぎます')); }
       chunks.push(value);
     }
     return new Blob(chunks).text();
@@ -98,7 +98,7 @@
     for (const [path, e] of map) {
       if (!/^cards\/[^/]+\.json$/i.test(path)) continue;
       let list;
-      try { list = JSON.parse(await readText(buf, v, e)); } catch (err) { if (/ブラウザ|大きすぎ/.test(err.message)) throw err; skipped++; continue; }
+      try { list = JSON.parse(await readText(buf, v, e)); } catch (err) { if (err.message === _t('このブラウザでは、この ZIP を開けません') || err.message === _t('ZIP の中のファイルが大きすぎます')) throw err; skipped++; continue; }
       for (const item of Array.isArray(list) ? list : [list]) {
         const code = String(item && item.code || '').toUpperCase();
         const ver = String(item && item.attributes && item.attributes.ver || '').replace(/^v/, '');
@@ -110,7 +110,7 @@
         names.push(card.name);
       }
     }
-    if (!names.length) throw new Error('ことふだのカードが見つかりませんでした（このサイトで作ったカードだけを読み込めます）');
+    if (!names.length) throw new Error(_t('ことふだのカードが見つかりませんでした（このサイトで作ったカードだけを読み込めます）'));
     const decks = [];
     const deckEntry = map.get('deck.json');
     if (deckEntry) {

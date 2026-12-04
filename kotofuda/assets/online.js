@@ -23,7 +23,7 @@
 
   const script = src => new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = src; s.onload = res; s.onerror = () => rej(new Error('読み込めませんでした: ' + src));
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error(_t('読み込めませんでした: {x}', { x: src })));
     document.head.append(s);
   });
   const remember = () => { try { if (match) localStorage.setItem(KEY, JSON.stringify({ id: match.id })); else localStorage.removeItem(KEY); } catch (e) { /* 覚えられなくても遊べる */ } };
@@ -35,7 +35,7 @@
   function connect() {
     if (!connecting) connecting = (async () => {
       if (!window.ONLINE) await script('gen/online-config.js');
-      if (!window.ONLINE || !window.ONLINE.url) throw new Error('オンライン対戦の接続先が設定されていません');
+      if (!window.ONLINE || !window.ONLINE.url) throw new Error(_t('オンライン対戦の接続先が設定されていません'));
       if (!window.supabase) await script('gen/supabase.js');
       client = window.supabase.createClient(window.ONLINE.url, window.ONLINE.key, { auth: { storageKey: AUTH_KEY } });
     })().catch(e => { connecting = null; throw e; });
@@ -47,7 +47,7 @@
       const { data } = await client.auth.getSession();
       if (!data.session) {
         const { error } = await client.auth.signInAnonymously();
-        if (error) throw new Error('サーバーに入れませんでした');
+        if (error) throw new Error(_t('サーバーに入れませんでした'));
       }
     })().catch(e => { loading = null; throw e; });
     return loading;
@@ -65,8 +65,8 @@
       node.hidden = false;
       node.classList.toggle('live', others > 0);
       node.textContent = node.dataset.waiting === 'search'
-        ? (others ? `ほかに ${others}人が相手を探しています` : 'いま、ほかに探している人はいません')
-        : (others ? `いま ${others}人が相手を探しています` : 'いま相手を探している人はいません');
+        ? (others ? _t('ほかに {n}人が相手を探しています', { n: others }) : _t('いま、ほかに探している人はいません'))
+        : (others ? _t('いま {n}人が相手を探しています', { n: others }) : _t('いま相手を探している人はいません'));
     }
   }
   async function waitTick() {
@@ -152,18 +152,18 @@
   }
 
   const ERRORS = {
-    DECK_SIZE: 'デッキは20枚にしてください。', DECK_SAME: '同じ名前のカードは2枚までです。', DECK_UR: 'UR は1種類までです。', DECK_NAME: 'デッキに、使えない名前のカードがあります。',
-    BAD_CODE: '合言葉は、数字6桁です。', NOT_FOUND: 'その合言葉の部屋が見つかりません。相手が作り直していないか、確かめてください。', OWN_MATCH: '自分の作った部屋には入れません。',
-    NOT_WAITING: 'その部屋は、もう始まっているか、閉じています。', CARD_VERSION: 'サイトが新しくなっています。ページを読み込み直してください。',
-    NAME_NG: 'その名前は使えません。別の名前にしてください。', NAME_LONG: '名前は12文字までです。',
-    RATE_LIMIT: '短い時間に何度も試されました。少し待ってから、もう一度試してください。', PLAYING: '対戦が終わってから、もう一度試してください。',
-    NEED_LOGIN: 'ランクマッチには、ログインが要ります。下の「ログインする」から、Google か Apple で入ってください。',
-    BANNED: '通報が重なったため、いまはオンライン対戦に入れません。時間をおいてください。',
-    NOT_YOUR_TURN: 'いまは相手の番です。', NOT_PLAYING: 'この対戦は終わっています。', NETWORK: '通信できませんでした。電波を確かめて、もう一度試してください。',
+    DECK_SIZE: _t('デッキは20枚にしてください。'), DECK_SAME: _t('同じ名前のカードは2枚までです。'), DECK_UR: _t('UR は1種類までです。'), DECK_NAME: _t('デッキに、使えない名前のカードがあります。'),
+    BAD_CODE: _t('合言葉は、数字6桁です。'), NOT_FOUND: _t('その合言葉の部屋が見つかりません。相手が作り直していないか、確かめてください。'), OWN_MATCH: _t('自分の作った部屋には入れません。'),
+    NOT_WAITING: _t('その部屋は、もう始まっているか、閉じています。'), CARD_VERSION: _t('サイトが新しくなっています。ページを読み込み直してください。'),
+    NAME_NG: _t('その名前は使えません。別の名前にしてください。'), NAME_LONG: _t('名前は12文字までです。'),
+    RATE_LIMIT: _t('短い時間に何度も試されました。少し待ってから、もう一度試してください。'), PLAYING: _t('対戦が終わってから、もう一度試してください。'),
+    NEED_LOGIN: _t('ランクマッチには、ログインが要ります。下の「ログインする」から、Google か Apple で入ってください。'),
+    BANNED: _t('通報が重なったため、いまはオンライン対戦に入れません。時間をおいてください。'),
+    NOT_YOUR_TURN: _t('いまは相手の番です。'), NOT_PLAYING: _t('この対戦は終わっています。'), NETWORK: _t('通信できませんでした。電波を確かめて、もう一度試してください。'),
   };
   const message = r => (r.body.error === 'ILLEGAL' && r.body.message)
-    || (r.body.error === 'DECK_NG' && `オンラインでは使えない言葉がデッキに入っています: ${(r.body.words || []).join('・')}`)
-    || ERRORS[r.body.error] || 'うまくいきませんでした。少し待って、もう一度試してください。';
+    || (r.body.error === 'DECK_NG' && _t('オンラインでは使えない言葉がデッキに入っています: {list}', { list: (r.body.words || []).join(_t('・')) }))
+    || ERRORS[r.body.error] || _t('うまくいきませんでした。少し待って、もう一度試してください。');
 
   const version = () => window.CardCore.CARD_VERSION.id;
   const stopSearch = () => { clearInterval(search); search = 0; };
@@ -225,16 +225,16 @@
       const id = remembered();
       const r = await call('kotofuda-match-sync', id ? { match_id: id } : {});
       if (!r.ok) return { ok: false, message: message(r) };
-      if (!r.body.match_id || r.body.status === 'aborted') { match = null; remember(); return { ok: false, message: '続きの対戦はありません。' }; }
+      if (!r.body.match_id || r.body.status === 'aborted') { match = null; remember(); return { ok: false, message: _t('続きの対戦はありません。') }; }
       enter(r.body, r.body.seat);
       return { ok: true };
     },
     /** 操作を送る。通れば listen の口に新しい盤面が来る。版がずれていたら、最新を取り込んで ok: false */
     async act(action) {
-      if (!match) return { ok: false, message: '対戦に入っていません。' };
+      if (!match) return { ok: false, message: _t('対戦に入っていません。') };
       const r = await call('kotofuda-act', { match_id: match.id, version: match.version, action });
       if (r.ok) { take(r.body); return { ok: true }; }
-      if (r.status === 409 && r.body.view) { take(r.body, { force: true }); return { ok: false, message: '盤面が進んでいました。もう一度選んでください。' }; }
+      if (r.status === 409 && r.body.view) { take(r.body, { force: true }); return { ok: false, message: _t('盤面が進んでいました。もう一度選んでください。') }; }
       return { ok: false, message: message(r) };
     },
     sync,
@@ -246,7 +246,7 @@
     },
     /** いまの対戦の相手を通報する。reason: 'words' | 'name' | 'stall' | 'other' */
     async report(reason) {
-      if (!match) return { ok: false, message: '対戦に入っていません。' };
+      if (!match) return { ok: false, message: _t('対戦に入っていません。') };
       const r = await call('kotofuda-report', { match_id: match.id, reason });
       return r.ok ? { ok: true, already: !!r.body.already } : { ok: false, message: message(r) };
     },
@@ -275,15 +275,15 @@
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID, nonce: hash, use_fedcm_for_prompt: true,
           callback: async res => {
-            if (match || search) { done({ ok: false, message: '対戦が終わってから、ログインしてください。' }); return; }
+            if (match || search) { done({ ok: false, message: _t('対戦が終わってから、ログインしてください。') }); return; }
             const { error } = await client.auth.signInWithIdToken({ provider: 'google', token: res.credential, nonce: raw });
             if (!error) { remember(); if (window.Sync) window.Sync.start(); }   // 匿名のときの対戦の覚えを消す。カードを預け始める
-            done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
+            done(error ? { ok: false, message: _t('ログインできませんでした。もう一度試してください。') } : { ok: true });
           },
         });
-        window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: 'ja', width: Math.min(400, (el.parentElement && el.parentElement.clientWidth) || 400) });   // Apple のボタンと幅をそろえる（Google の上限は 400）
+        window.google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', text: 'signin_with', locale: I18N.lang, width: Math.min(400, (el.parentElement && el.parentElement.clientWidth) || 400) });   // Apple のボタンと幅をそろえる（Google の上限は 400）
         return { ok: true };
-      } catch (e) { return { ok: false, message: 'ログインの部品を読み込めませんでした。' }; }
+      } catch (e) { return { ok: false, message: _t('ログインの部品を読み込めませんでした。') }; }
     },
     /**
      * Apple のログインのボタンを el の中に出す（Apple の JS が描くボタン。ポップアップで開く）。押してログインが済むと done({ ok, message })。
@@ -293,7 +293,7 @@
     async appleButton(el, done) {
       try {
         await ready();
-        if (!(window.AppleID && window.AppleID.auth)) await script('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/ja_JP/appleid.auth.js');
+        if (!(window.AppleID && window.AppleID.auth)) await script('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/' + ({ ja: 'ja_JP', en: 'en_US', zh: 'zh_CN', ko: 'ko_KR', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR' }[I18N.lang] || 'en_US') + '/appleid.auth.js');
         const raw = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
         const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
         // scope は email だけ（Supabase の設定で「メールの無い利用者」を断っているため。Apple の「メールを非公開」を選ぶと、Apple の中継のアドレスになる）
@@ -305,22 +305,22 @@
         window.AppleID.auth.init({ clientId: APPLE_SERVICE_ID, scope: 'email', redirectURI: APPLE_RETURN, usePopup: true, nonce: hash });
         const ok = async e => {
           off();
-          if (match || search) { done({ ok: false, message: '対戦が終わってから、ログインしてください。' }); return; }
+          if (match || search) { done({ ok: false, message: _t('対戦が終わってから、ログインしてください。') }); return; }
           const token = e.detail && e.detail.authorization && e.detail.authorization.id_token;
           const { error } = token ? await client.auth.signInWithIdToken({ provider: 'apple', token, nonce: raw }) : { error: true };
           if (!error) { remember(); if (window.Sync) window.Sync.start(); }
-          done(error ? { ok: false, message: 'ログインできませんでした。もう一度試してください。' } : { ok: true });
+          done(error ? { ok: false, message: _t('ログインできませんでした。もう一度試してください。') } : { ok: true });
         };
         const fail = e => {
           off();
           const closed = e.detail && /popup_closed|user_cancelled/.test(String(e.detail.error));
-          done({ ok: false, message: closed ? 'Apple のログインをやめました。' : 'Apple でログインできませんでした。' });
+          done({ ok: false, message: closed ? _t('Apple のログインをやめました。') : _t('Apple でログインできませんでした。') });
         };
         const off = () => { document.removeEventListener('AppleIDSignInOnSuccess', ok); document.removeEventListener('AppleIDSignInOnFailure', fail); };
         document.addEventListener('AppleIDSignInOnSuccess', ok);
         document.addEventListener('AppleIDSignInOnFailure', fail);
         return { ok: true };
-      } catch (e) { return { ok: false, message: 'Apple のログインの部品を読み込めませんでした。' }; }
+      } catch (e) { return { ok: false, message: _t('Apple のログインの部品を読み込めませんでした。') }; }
     },
     /** ランクマッチのランキング（上位と、自分の順位）。まだオンラインを使っていない人は、匿名で入らずに見るだけ（me は null） */
     async ranking() {

@@ -16,19 +16,19 @@
       const themeBefore = !!window.Store.missionState().daily.done;
       window.Store.obtain([card.name], 'word');
       const got = window.Store.gold() - before;
-      const theme = !themeBefore && window.Store.missionState().daily.done ? '　今日のお題を達成！上の「ミッション」で受け取れます。' : '';
+      const theme = !themeBefore && window.Store.missionState().daily.done ? I18N.gap + _t('今日のお題を達成！上の「ミッション」で受け取れます。') : '';
       const holder = await cardView(card);
       if (mine !== turn) return;
       holder.classList.add('pop');
       holder.append(window.UI.el('i', { className: 'tiltglare' }));   // カーソルを追う光（試し）
       const status = text => { $('create-status').textContent = text; };
       $('create-card').replaceChildren(holder);
-      const dress = window.UI.button('絵の格上げ', () => window.UI.cardDetail(card, {
+      const dress = window.UI.button(_t('絵の格上げ'), () => window.UI.cardDetail(card, {
         onChange: async () => { const next = await cardView(card); if (mine === turn) $('create-card').replaceChildren(next); },
       }));
       $('create-actions').replaceChildren(...shareButtons(card, status), ...(window.Store.upgradeState(card.name)?.max ? [dress] : []));
       $('create-result').hidden = false;
-      status(note || (isNew ? (window.Store.has(card.name) ? '新しいカードを手に入れました。' + (got ? `金箔 +${got}` : '') + theme : 'カードの一覧がいっぱいです。') : 'このカードはもう持っています。'));
+      status(note || (isNew ? (window.Store.has(card.name) ? _t('新しいカードを手に入れました。') + (got ? _t('金箔 +{n}', { n: got }) : '') + theme : _t('カードの一覧がいっぱいです。')) : _t('このカードはもう持っています。')));
       $('create-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } finally { $('create-go').disabled = false; }
   }
@@ -62,7 +62,7 @@
       const p = new URLSearchParams(arg), n = (p.get('n') || '').slice(0, 20), v = p.get('v');
       if (!n) return;
       $('name').value = n;
-      show(n, v && v !== CARD_VERSION.id ? `このリンクは v${v} のカードです。いまの決まり（v${CARD_VERSION.id}）で作っているので、中身が違うことがあります。` : '');
+      show(n, v && v !== CARD_VERSION.id ? _t('このリンクは v{v} のカードです。いまの決まり（v{now}）で作っているので、中身が違うことがあります。', { v, now: CARD_VERSION.id }) : '');
     },
   });
 })();

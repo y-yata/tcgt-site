@@ -15,19 +15,19 @@
   }
 
   function row(x) {
-    const side = x.claimed ? el('span', { className: 'got', textContent: '受け取りました' })
-      : x.done ? button('受け取る', () => { Missions.claim(x.id); render(); }, 'primary')
-      : el('span', { className: 'todo', textContent: '未達成' });
+    const side = x.claimed ? el('span', { className: 'got', textContent: _t('受け取りました') })
+      : x.done ? button(_t('受け取る'), () => { Missions.claim(x.id); render(); }, 'primary')
+      : el('span', { className: 'todo', textContent: _t('未達成') });
     return el('li', { className: x.claimed ? 'claimed' : x.done ? 'ready' : '' },
-      el('div', { className: 'body' }, el('b', { textContent: x.title }), el('small', { textContent: [x.note, `金箔 ${x.reward}`].filter(Boolean).join('　') }),
-        bar(x.now, x.max, x.title + ' の達成の度合い')), side);
+      el('div', { className: 'body' }, el('b', { textContent: x.title }), el('small', { textContent: [x.note, _t('金箔 {n}', { n: x.reward })].filter(Boolean).join(I18N.gap) }),
+        bar(x.now, x.max, _t('{x} の達成の度合い', { x: x.title }))), side);
   }
   function render() {
     const items = Missions.list();
     $('mission-gold').textContent = String(Store.gold());
     $('mission-daily').replaceChildren(...items.filter(x => x.daily).map(row));
     const once = items.filter(x => !x.daily);
-    $('mission-total').replaceChildren(el('span', { className: 'small', textContent: '達成した目標' }), bar(once.filter(x => x.done).length, once.length, '達成した目標の数'));
+    $('mission-total').replaceChildren(el('span', { className: 'small', textContent: _t('達成した目標') }), bar(once.filter(x => x.done).length, once.length, _t('達成した目標の数')));
     $('mission-once').replaceChildren(...once.map(row));
   }
   function header() {

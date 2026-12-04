@@ -2,7 +2,7 @@
 // 寸法は試作の CSS と同じ「カード幅の 1/100」を単位（u）にしている。
 (function () {
   const W = 630, H = 880, u = W / 100;
-  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,system-ui,sans-serif';
+  const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","PingFang SC","Noto Sans SC","Apple SD Gothic Neo","Noto Sans KR",Meiryo,"Malgun Gothic",system-ui,sans-serif';
   const font = (size, weight = 400, style = 'normal') => `${style} ${weight} ${size}px ${FONT}`;
 
   const cache = new Map();
@@ -114,7 +114,7 @@
         if (NO_HEAD.includes(t[0])) { const chars = [...line]; carry = chars.pop(); line = chars.join(''); }
         else if (NO_TAIL.includes(line.slice(-1))) { carry = line.slice(-1); line = line.slice(0, -1); }
         lines.push(line); line = carry + t; room = width;
-      } else line += t;
+      } else if (line || t !== ' ') line += t;
     }
     if (line) lines.push(line);
     return lines;
@@ -149,7 +149,7 @@
         ctx.font = font(bfs, 800);
         const bw = ctx.measureText(l.wp).width + 3.2 * u;
         if (draw) {
-          fill(ctx, x, y + fs * .09, bw, fs * 1.24, u, WP_COLOR[l.wp] || '#555');
+          fill(ctx, x, y + fs * .09, bw, fs * 1.24, u, WP_COLOR[l.wj || l.wp] || '#555');
           ctx.fillStyle = '#fff'; ctx.fillText(l.wp, x + 1.6 * u, y + fs * .73);
         }
         indent = bw + 1.2 * u;
@@ -197,7 +197,8 @@
   async function drawCard(canvas, input) {
     const own = RARITIES.indexOf(input.rarity);
     const plus = Math.max(0, Math.min(4 - own, input.plus ?? window.Store?.lookOf(input.name) ?? 0));
-    const c = { ...input, rarity: RARITIES[own + plus], label: plus ? `${input.rarity} +${plus}` : input.rarity };
+    const c = { ...(window.CardText ? window.CardText.view(input) : input), rarity: RARITIES[own + plus], label: plus ? `${input.rarity} +${plus}` : input.rarity };
+    const tr = window.I18N ? window.I18N.t : (s => s);
     const full = c.rarity === 'SR' || c.rarity === 'SSR' || c.rarity === 'UR';
     const high = c.rarity === 'SSR' || c.rarity === 'UR';
     // 絵: SR 以上は寄りの絵があればそれを使い、無ければふつうの絵
@@ -280,14 +281,16 @@
     const tcy = typeY + typeH / 2;
     ctx.save(); ctx.shadowColor = '#000'; ctx.shadowBlur = full ? .9 * u : 0;
     ctx.font = font(3.5 * u, 700); ctx.fillStyle = el2;
-    let tx = cx; ctx.fillText(c.el.item.label, tx, tcy); tx += ctx.measureText(c.el.item.label).width + 1.5 * u;
-    const kind = c.isSpell ? '呪文' : 'キャラ';
+    const colorLabel = c.colorLabel || c.el.item.label;
+    let tx = cx; ctx.fillText(colorLabel, tx, tcy); tx += ctx.measureText(colorLabel).width + 1.5 * u;
+    const kind = tr(c.isSpell ? '呪文' : 'キャラ');
     ctx.font = font(3.2 * u, 800);
     const kw = ctx.measureText(kind).width + 3.6 * u;
     fill(ctx, tx, tcy - 2.3 * u, kw, 4.6 * u, 2.3 * u, el);
     ctx.fillStyle = '#fff'; ctx.fillText(kind, tx + 1.8 * u, tcy + .1 * u); tx += kw + 1.5 * u;
     ctx.font = font(3.5 * u, 700); ctx.fillStyle = el2;
-    const trait = c.isSpell ? (c.bgLabel || '') : c.sub.item.cat + '・' + c.sub.item.label + (c.sub2 ? '・' + c.sub2.label : '');
+    const sep = tr('・');
+    const trait = c.isSpell ? (c.bgLabel || '') : (c.catLabel || c.sub.item.cat) + sep + (c.subLabel || c.sub.item.label) + (c.sub2 ? sep + (c.sub2Label || c.sub2.label) : '');
     ctx.fillText(trait, tx, tcy, cx + cw - tx);
     ctx.restore();
 
@@ -309,7 +312,7 @@
     if (!c.isSpell) {
       ctx.textBaseline = 'middle';
       const num = String(c.power);
-      ctx.font = font(2.8 * u, 700); const lw = ctx.measureText('パワー').width;
+      ctx.font = font(2.8 * u, 700); const powerWord = tr('パワー'), lw = ctx.measureText(powerWord).width;
       ctx.font = font(5.6 * u, 800); const vw = ctx.measureText(num).width;
       const pw = lw + vw + 7 * u, ph = 8.2 * u, px = W - 4.5 * u - pw, py = H - 4.5 * u - ph;
       const pbg = c.rarity === 'UR' ? linear(ctx, 135, px, py, pw, ph, [[0, '#fff0b0'], [1, '#d39a1f']])
@@ -318,7 +321,7 @@
       stroke(ctx, px, py, pw, ph, [2 * u, 0, 2 * u, 0], 'rgba(0,0,0,.4)', .6 * u);
       ctx.fillStyle = c.rarity === 'UR' ? '#1a1000' : c.rarity === 'SSR' ? '#1a1020' : '#fff';
       ctx.textAlign = 'left';
-      ctx.font = font(2.8 * u, 700); ctx.fillText('パワー', px + 3 * u, py + ph / 2 + .7 * u);
+      ctx.font = font(2.8 * u, 700); ctx.fillText(powerWord, px + 3 * u, py + ph / 2 + .7 * u);
       ctx.font = font(5.6 * u, 800); ctx.fillText(num, px + 4 * u + lw, py + ph / 2 + .3 * u);
     }
 
@@ -353,7 +356,7 @@
     ctx.restore();
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = font(104, 900); ctx.fillStyle = '#fff';
     ctx.shadowColor = '#000'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
-    ctx.fillText('リソース', W / 2, H - 150);
+    ctx.fillText(window.I18N ? window.I18N.t('リソース') : 'リソース', W / 2, H - 150, W - 80);
     ctx.shadowColor = 'transparent';
   }
 

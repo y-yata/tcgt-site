@@ -21,11 +21,11 @@
       const s = Store.upgradeState(card.name);
       if (!s) return;
       const own = LOOKS.indexOf(card.rarity);
-      panel.append(el('p', { className: 'upgrade-head' }, el('b', { textContent: '絵の格上げ' }), el('span', { textContent: `金箔 ${s.gold}` })));
-      if (!s.max) { panel.append(el('p', { className: 'small', textContent: 'UR の絵は、これより上がありません。' })); return; }
+      panel.append(el('p', { className: 'upgrade-head' }, el('b', { textContent: _t('絵の格上げ') }), el('span', { textContent: _t('金箔 {n}', { n: s.gold }) })));
+      if (!s.max) { panel.append(el('p', { className: 'small', textContent: _t('UR の絵は、これより上がありません。') })); return; }
       if (s.top) {
         const choices = el('div', { className: 'switch' }, ...Array.from({ length: s.top + 1 }, (_, i) => {
-          const b = button(i ? `${LOOKS[own + i]}の絵` : 'もとの絵', () => { preview = false; Store.setLook(card.name, i); refresh(); });
+          const b = button(i ? _t('{r}の絵', { r: LOOKS[own + i] }) : _t('もとの絵'), () => { preview = false; Store.setLook(card.name, i); refresh(); });
           b.setAttribute('aria-pressed', String(!preview && s.use === i));
           return b;
         }));
@@ -33,11 +33,11 @@
       }
       if (s.cost !== null) {
         const next = LOOKS[own + s.top + 1];
-        const look = button(preview ? '見本を閉じる' : `${next} の絵の見本を見る`, () => { preview = !preview; draw(); paint(); });
-        const buy = button(`金箔${s.cost}で ${next} の絵にする`, () => { preview = false; if (Store.upgrade(card.name)) refresh(); }, 'primary');
+        const look = button(preview ? _t('見本を閉じる') : _t('{r} の絵の見本を見る', { r: next }), () => { preview = !preview; draw(); paint(); });
+        const buy = button(_t('金箔{n}で {r} の絵にする', { n: s.cost, r: next }), () => { preview = false; if (Store.upgrade(card.name)) refresh(); }, 'primary');
         buy.disabled = s.gold < s.cost;
         panel.append(el('div', { className: 'actions' }, buy, look),
-          el('p', { className: 'small center', textContent: s.gold < s.cost ? `あと ${s.cost - s.gold} 枚。CPU との対戦や、おまかせの10連で集まります。` : '見た目だけが変わります。レア度と強さは変わりません。' }));
+          el('p', { className: 'small center', textContent: s.gold < s.cost ? _t('あと {n} 枚。CPU との対戦や、おまかせの10連で集まります。', { n: s.cost - s.gold }) : _t('見た目だけが変わります。レア度と強さは変わりません。') }));
       }
     }
     function refresh() { draw(); paint(); onChange(); }
@@ -48,7 +48,7 @@
     }, 'favbtn') : null;
     function paintFav() {
       const on = Store.isFav(card.name);
-      fav.textContent = on ? '★ お気に入り' : '☆ お気に入りにする';
+      fav.textContent = on ? _t('★ お気に入り') : _t('☆ お気に入りにする');
       fav.setAttribute('aria-pressed', String(on));
     }
     if (fav) paintFav();

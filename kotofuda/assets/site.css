@@ -436,7 +436,7 @@ footer p { margin:0; }
 body.in-battle .tabs { display:none; }
 /* 帯の広告（assets/ads.js）。本文と足もとのあいだに1か所。押すボタンから離すため上下に余白をとり、「広告」と書く。対戦中は出さない */
 .adslot { max-width:680px; margin:40px auto 0; padding:0 16px; }
-.adslot::before { content:'広告'; display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+.adslot::before { content:var(--t-ad, '広告'); display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
 .adslot[hidden], body.in-battle .adslot { display:none; }
 body.in-battle main { padding-top:8px; }
 .bar small, .foe-row small { display:inline-flex; align-items:center; gap:6px; }
@@ -444,7 +444,7 @@ body.in-battle main { padding-top:8px; }
 button.trashbtn.stat { color:var(--text); }
 button.trashbtn.stat::after { content:' ›'; color:var(--sub); }
 .foe-hand .handnum { font-size:12px; }
-.res-dots:not(:empty)::before { content:'リソース'; font-size:12px; letter-spacing:0; color:var(--sub); }
+.res-dots:not(:empty)::before { content:var(--t-res, 'リソース'); font-size:12px; letter-spacing:0; color:var(--sub); }
 #battle-log { min-height:0; border-left:0; padding-left:0; margin:4px 0 6px; }
 #battle-log li:not(:last-child) { opacity:.7; }
 .midline { padding-top:8px; }
@@ -541,7 +541,7 @@ header .me-chip { min-height:36px; }
 .mebanner::after { content:''; position:absolute; inset:0; z-index:20;
   background:linear-gradient(180deg, rgba(251,248,241,0) 55%, rgba(251,248,241,.45) 80%, rgba(251,248,241,.85) 93%, var(--bg) 100%); }
 .mebanner.sample .fan { opacity:.78; filter:saturate(.85); }
-.fan { position:absolute; left:50%; top:14px; width:0; height:100%; }
+.mebanner .fan { position:absolute; left:50%; top:14px; width:0; height:100%; }
 .fancard { position:absolute; left:-46px; top:0; width:92px; aspect-ratio:630 / 880; border-radius:4.5% / 3.2%; overflow:hidden;
   transform-origin:50% 140%; transform:translateX(calc(var(--off) * var(--gap, 62px))) rotate(calc(var(--off) * 9deg)) translateY(calc(var(--off) * var(--off) * 3px));
   box-shadow:0 6px 16px rgba(60,40,10,.28); animation:fanin .6s ease-out both; animation-delay:calc((var(--off) + 2) * 60ms); }
@@ -551,11 +551,11 @@ header .me-chip { min-height:36px; }
 @keyframes fanin { from { opacity:0; transform:translateY(24px) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .fancard { animation:none; } }
 .mebanner + .mehead { position:relative; z-index:1; }
-@media (min-width: 600px) { .mebanner { height:190px; margin-left:0; margin-right:0; border-radius:16px; } .fan { --gap:96px; } .fancard { width:116px; left:-58px; } }
+@media (min-width: 600px) { .mebanner { height:190px; margin-left:0; margin-right:0; border-radius:16px; } .mebanner .fan { --gap:96px; } .fancard { width:116px; left:-58px; } }
 
 /* 扇の動き（試し）: ゆらぎ・光の筋・傾き（--tx・--ty は -1〜1）・下へ送ると奥へ（--sy は 0〜1） */
 .mebanner { --tx:0; --ty:0; --sy:0; perspective:800px; }
-.fan { transform-style:preserve-3d; transform:translateY(calc(var(--sy) * 26px)) scale(calc(1 - var(--sy) * .08)) rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -6deg)); opacity:calc(1 - var(--sy) * .5); }
+.mebanner .fan { transform-style:preserve-3d; transform:translateY(calc(var(--sy) * 26px)) scale(calc(1 - var(--sy) * .08)) rotateY(calc(var(--tx) * 10deg)) rotateX(calc(var(--ty) * -6deg)); opacity:calc(1 - var(--sy) * .5); }
 .fancard .bob { position:relative; width:100%; height:100%; animation:bob 4.6s ease-in-out infinite; animation-delay:calc(var(--off) * -.9s); }
 .fancard .bob canvas { display:block; width:100%; height:100%; }
 @keyframes bob { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-7px) rotate(.8deg); } }
@@ -953,3 +953,6 @@ dialog.modal:focus { outline:none; }
 .footapp-links { display:flex; gap:16px; margin:0; }
 .footapp-links a { font-size:12px; font-weight:700; text-decoration:none; padding:12px 0; }
 .footapp-links a::after { content:'↗'; margin-left:3px; font-weight:400; opacity:.6; }
+/* 言語の選択 */
+.lang-pick { font:inherit; font-size:14px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--card, #fff); color:inherit; }
+.footlang { text-align:center; margin:8px 0 0; }

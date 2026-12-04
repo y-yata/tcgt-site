@@ -23,9 +23,9 @@
       el('span', { className: 'minicurve' }, ...cols.map(c => el('span', { className: 'minicol' },
         el('span', { className: 'minibar' + (c.ur ? ' ur' : '') }, seg(c.spell, 'ps'), seg(c.chara, 'pc')),
         el('small', {}, `${c.k}:`, el('b', { textContent: String(c.chara + c.spell) }))))),
-      el('span', { className: 'minikind' }, el('i', { className: 'pc' }), 'キャラ', el('b', { textContent: String(chara) }),
-        el('i', { className: 'ps' }), '呪文', el('b', { textContent: String(spell) })));
-    box.setAttribute('aria-label', cols.map(c => `コスト${c.k} ${c.chara + c.spell}枚`).join('・') + `、キャラ${chara}・呪文${spell}`);
+      el('span', { className: 'minikind' }, el('i', { className: 'pc' }), _t('キャラ'), el('b', { textContent: String(chara) }),
+        el('i', { className: 'ps' }), _t('呪文'), el('b', { textContent: String(spell) })));
+    box.setAttribute('aria-label', cols.map(c => _t('コスト{k} {n}枚', { k: c.k, n: c.chara + c.spell })).join(_t('・')) + _t('、キャラ{a}・呪文{b}', { a: chara, b: spell }));
     return box;
   }
 
@@ -39,59 +39,59 @@
       const ready = !problems.length;
       const n = Store.deckCount(d);
       const name = el('span', { className: 'deckname' }, el('b', { textContent: d.name }));
-      if (ready) name.insertAdjacentHTML('beforeend', '<svg class="deckok" viewBox="0 0 16 16" role="img" aria-label="対戦に使えます"><circle cx="8" cy="8" r="7"/><path d="M4.8 8.3l2.1 2.1 4.3-4.6"/></svg>');
+      if (ready) name.insertAdjacentHTML('beforeend', '<svg class="deckok" viewBox="0 0 16 16" role="img" aria-label="' + _t('対戦に使えます') + '"><circle cx="8" cy="8" r="7"/><path d="M4.8 8.3l2.1 2.1 4.3-4.6"/></svg>');
       row.append(el('span', { className: 'deckinfo' }, name,
         el('small', { className: 'deckcount' + (ready ? '' : ' warn') },
-          el('b', { textContent: String(n) }), ' / 20', ready ? null : el('span', { textContent: n < 20 ? `あと${20 - n}枚` : n > 20 ? `${n - 20}枚多い` : problems[0] })),
+          el('b', { textContent: String(n) }), ' / 20', ready ? null : el('span', { textContent: n < 20 ? _t('あと{n}枚', { n: 20 - n }) : n > 20 ? _t('{n}枚多い', { n: n - 20 }) : problems[0] })),
         miniStats(d)));
-      const rename = button('名前を変える', () => renameDialog(d), 'deckact');
-      const out = button('TCG-T へ', () => exportDeck(d), 'deckact');
+      const rename = button(_t('名前を変える'), () => renameDialog(d), 'deckact');
+      const out = button(_t('TCG-T へ'), () => exportDeck(d), 'deckact');
       out.disabled = problems.length > 0;
-      out.title = problems.length ? problems[0] : 'アプリ「TCG-T」で一人回しできる ZIP にします';
+      out.title = problems.length ? problems[0] : _t('アプリ「TCG-T」で一人回しできる ZIP にします');
       return el('li', { className: 'deckitem' }, row, el('div', { className: 'deckacts' }, rename, out));
     }));
     $('deck-empty').hidden = decks.length > 0;
     // 組んだデッキがあるときだけ、一覧の下にアプリをそっと出す
     const promo = $('deck-promo');
     promo.hidden = !decks.some(d => !Store.deckProblems(d).length);
-    if (!promo.hidden && !promo.firstChild) promo.append(window.UI.tcgtCard('組んだデッキを、スマホで回してみる。「TCG-T へ」で作った ZIP を取り込めば、盤面ごとそろいます。', { compact: true }));
+    if (!promo.hidden && !promo.firstChild) promo.append(window.UI.tcgtCard(_t('組んだデッキを、スマホで回してみる。「TCG-T へ」で作った ZIP を取り込めば、盤面ごとそろいます。'), { compact: true }));
   }
 
   /** 名前を変える（一覧から） */
   function renameDialog(d) {
     const input = el('input', { value: d.name, maxLength: 30, className: 'wide' });
-    input.setAttribute('aria-label', 'デッキの名前');
+    input.setAttribute('aria-label', _t('デッキの名前'));
     let close = () => {};
     const save = () => { const v = input.value.trim(); if (v) Store.renameDeck(d.id, v); close(); renderList(); };
     input.onkeydown = e => { if (e.key === 'Enter') save(); };
-    close = window.UI.modal(el('h2', { textContent: 'デッキの名前' }), input, button('変える', save, 'primary wide'));
+    close = window.UI.modal(el('h2', { textContent: _t('デッキの名前') }), input, button(_t('変える'), save, 'primary wide'));
     input.focus(); input.select();
   }
 
   /** TCG-T へ書き出す（デッキの ZIP）。窓の中で作って、保存のボタンを出す */
   async function exportDeck(d) {
     if (Store.deckProblems(d).length) return;
-    const status = el('p', { className: 'small', role: 'status', textContent: '作っています…' });
+    const status = el('p', { className: 'small', role: 'status', textContent: _t('作っています…') });
     const done = el('div', { hidden: true });
     let url = '';
-    const close = window.UI.modal(el('h2', { textContent: 'TCG-T に書き出す' }),
-      el('p', { className: 'small', textContent: `「${d.name}」の20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。` }), status, done,
-      el('p', { className: 'small getapp' }, 'TCG-T アプリは ',
+    const close = window.UI.modal(el('h2', { textContent: _t('TCG-T に書き出す') }),
+      el('p', { className: 'small', textContent: _t('「{name}」の20枚を、アプリ「TCG-T」で一人回しできる ZIP にします。', { name: d.name }) }), status, done,
+      el('p', { className: 'small getapp' }, _t('TCG-T アプリは '),
         el('a', { href: window.UI.TCGT.ios, target: '_blank', rel: 'noopener', textContent: 'App Store' }), ' ・ ',
-        el('a', { href: window.UI.TCGT.android, target: '_blank', rel: 'noopener', textContent: 'Google Play' }), ' から'));
+        el('a', { href: window.UI.TCGT.android, target: '_blank', rel: 'noopener', textContent: 'Google Play' }), _t(' から')));
     try {
-      const blob = await window.DeckZip.build(d.name, entries(d), (i, n) => { status.textContent = `作っています… ${i} / ${n}`; });
+      const blob = await window.DeckZip.build(d.name, entries(d), (i, n) => { status.textContent = _t('作っています… {a} / {b}', { a: i, b: n }); });
       url = URL.createObjectURL(blob);
-      const link = el('a', { className: 'button primary wide', href: url, download: 'kotofuda-deck.zip', textContent: 'ZIP を保存する' });
+      const link = el('a', { className: 'button primary wide', href: url, download: 'kotofuda-deck.zip', textContent: _t('ZIP を保存する') });
       if (window.UI.hosted) link.onclick = e => { e.preventDefault(); window.UI.download(blob, 'kotofuda-deck.zip'); };
-      const how = el('p', { className: 'small' }, 'TCG-T アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。', el('a', { href: 'howto/#app', textContent: 'くわしい手順' }));
-      done.replaceChildren(link, how, el('p', { className: 'small', textContent: '保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。' }));
+      const how = el('p', { className: 'small' }, _t('TCG-T アプリの「デッキ」→「ZIPから取り込む」で、保存した ZIP を選びます。'), el('a', { href: 'howto/#app', textContent: _t('くわしい手順') }));
+      done.replaceChildren(link, how, el('p', { className: 'small', textContent: _t('保存できないときは、X などのアプリの中の画面ではなく、Safari や Chrome でこのページを開いてください。') }));
       done.hidden = false;
       link.focus({ preventScroll: true });   // 窓を開いたときに、紹介のリンクに印が付かないように
-      status.textContent = `できました（${(blob.size / 1024 / 1024).toFixed(1)}MB）`;
+      status.textContent = _t('できました（{mb}MB）', { mb: (blob.size / 1024 / 1024).toFixed(1) });
     } catch (e) {
       console.error(e);
-      status.textContent = 'ZIP を作れませんでした。ページを読み込み直して、もう一度試してください。';
+      status.textContent = _t('ZIP を作れませんでした。ページを読み込み直して、もう一度試してください。');
     }
     // 窓を閉じたら、作った ZIP の置き場を手放す
     const dialog = status.closest('dialog');
@@ -124,7 +124,7 @@
     const minus = button('−', () => step(d, card, count, -1, where), 'minus');
     const plus = button('+', () => step(d, card, count, +1, where), 'plus');
     minus.disabled = count <= 0; plus.disabled = !!block; plus.title = block;
-    minus.setAttribute('aria-label', card.name + ' を1枚減らす'); plus.setAttribute('aria-label', card.name + ' を1枚入れる');
+    minus.setAttribute('aria-label', _t('{name} を1枚減らす', { name: card.name })); plus.setAttribute('aria-label', _t('{name} を1枚入れる', { name: card.name }));
     const li = el('li', { className: count ? 'in' : '' }, thumb(card, () => openCard(card)),
       el('span', { className: 'nm', textContent: card.name }),
       el('span', { className: 'stepper' }, minus, el('b', { textContent: String(count) }), plus));
@@ -137,9 +137,9 @@
     if (!d) { location.hash = 'deck'; return; }
     const n = Store.deckCount(d), problems = Store.deckProblems(d);
     if (document.activeElement !== $('deck-name')) $('deck-name').value = d.name;
-    $('deck-count').textContent = `${n} / ${Store.DECK_SIZE}枚`;
+    $('deck-count').textContent = _t('{a} / {b}枚', { a: n, b: Store.DECK_SIZE });
     $('deck-count').classList.toggle('full', !problems.length);
-    $('deck-state').textContent = problems.length ? problems.join('／') : 'このデッキで遊べます。';
+    $('deck-state').textContent = problems.length ? problems.join(_t('／')) : _t('このデッキで遊べます。');
     renderStats(d);
     $('deck-cards').replaceChildren(...entries(d).map(e => row(d, e.card, e.count, 'deck-cards')));
 
@@ -152,7 +152,7 @@
     $('pool-empty').hidden = pool.length > 0;
 
     $('deck-export').disabled = problems.length > 0;
-    $('deck-export').title = problems.length ? problems[0] : 'アプリ「TCG-T」で一人回しできる ZIP にします';
+    $('deck-export').title = problems.length ? problems[0] : _t('アプリ「TCG-T」で一人回しできる ZIP にします');
     $('deck-battle').hidden = !window.Battle;
     $('deck-battle').disabled = problems.length > 0;
     $('deck-battle').title = problems.length ? problems[0] : '';
@@ -180,7 +180,7 @@
     ring.style.setProperty('--a', deg(chara) + 'deg');
     ring.style.setProperty('--b', deg(chara + spell) + 'deg');
     ring.setAttribute('role', 'img');
-    ring.setAttribute('aria-label', `${n} / ${total}枚（キャラ${chara}・呪文${spell}）`);
+    ring.setAttribute('aria-label', _t('{a} / {b}枚（キャラ{c}・呪文{d}）', { a: n, b: total, c: chara, d: spell }));
     ring.append(el('div', { className: 'dsringin' },
       el('b', { textContent: String(n) }), el('span', { textContent: `/ ${total}` })));
 
@@ -203,30 +203,30 @@
         el('span', { className: 'dscost', textContent: String(c.k) }),
         el('small', { className: 'dssub' }, el('i', { className: 'pc' }), String(c.chara), el('i', { className: 'ps' }), String(c.spell)));
       node.setAttribute('role', 'img');
-      node.setAttribute('aria-label', `コスト${c.k}: ${m}枚（キャラ${c.chara}・呪文${c.spell}）`);
+      node.setAttribute('aria-label', _t('コスト{k}: {a}枚（キャラ{c}・呪文{d}）', { k: c.k, a: m, c: c.chara, d: c.spell }));
       return node;
     };
     // UR は1種類まで（同じ UR なら2枚まで入れられる）。使い切ったら金色にする
     const urFact = l => {
       const kinds = l.filter(e => e.card.rarity === 'UR'), max = Store.MAX_UR_KINDS;
-      const node = fact('UR', `${kinds.length}/${max}`, '種');
+      const node = fact('UR', `${kinds.length}/${max}`, _t('種'));
       node.classList.toggle('ur', kinds.length >= max);
-      node.title = kinds.length ? `UR: ${kinds.map(e => e.card.name).join('・')}（1種類まで）` : 'UR は1種類まで入れられます';
-      node.setAttribute('aria-label', `UR ${kinds.length}種類（${max}種類まで）`);
+      node.title = kinds.length ? _t('UR: {list}（1種類まで）', { list: kinds.map(e => e.card.name).join(_t('・')) }) : _t('UR は1種類まで入れられます');
+      node.setAttribute('aria-label', _t('UR {a}種類（{b}種類まで）', { a: kinds.length, b: max }));
       return node;
     };
     const fact = (label, value, unit) => el('div', { className: 'dsfact' }, el('span', { textContent: label }), el('p', { className: 'dsval' }, el('b', { textContent: value }), unit ? el('small', { textContent: unit }) : null));
 
     $('deck-stats').replaceChildren(
-      el('div', { className: 'dshead' }, el('span', { textContent: 'デッキの内わけ' }),
-        el('span', { className: 'dslegend' }, el('i', { className: 'pc' }), 'キャラ ', el('b', { textContent: String(chara) }),
-          el('i', { className: 'ps' }), '呪文 ', el('b', { textContent: String(spell) }),
+      el('div', { className: 'dshead' }, el('span', { textContent: _t('デッキの内わけ') }),
+        el('span', { className: 'dslegend' }, el('i', { className: 'pc' }), _t('キャラ') + ' ', el('b', { textContent: String(chara) }),
+          el('i', { className: 'ps' }), _t('呪文') + ' ', el('b', { textContent: String(spell) }),
           ...(list.some(e => e.card.rarity === 'UR') ? [el('i', { className: 'pc ur' }), 'UR'] : []))),
       el('div', { className: 'dsbody' }, ring, el('div', { className: 'dscurve' }, ...cols.map(col))),
       el('div', { className: 'dsfacts' },
-        fact('平均コスト', n ? avgCost.toFixed(1) : '—'),
-        fact('平均パワー', chara ? avgPow.toFixed(1) : '—'),
-        fact('SR以上', String(sum(c => ['SR', 'SSR', 'UR'].includes(c.rarity))), '枚'),   // 残りの枚数は、輪と上の列に出ている
+        fact(_t('平均コスト'), n ? avgCost.toFixed(1) : '—'),
+        fact(_t('平均パワー'), chara ? avgPow.toFixed(1) : '—'),
+        fact(_t('SR以上'), String(sum(c => ['SR', 'SSR', 'UR'].includes(c.rarity))), _t('枚')),   // 残りの枚数は、輪と上の列に出ている
         urFact(list)));
     $('deck-stats').classList.toggle('grew', grew);
   }
@@ -241,7 +241,7 @@
   };
   let sure = false;
   $('deck-delete').onclick = () => {
-    if (!sure) { sure = true; $('deck-delete').textContent = 'もう一度押すと削除します'; return; }
+    if (!sure) { sure = true; $('deck-delete').textContent = _t('もう一度押すと削除します'); return; }
     Store.removeDeck(openId); location.hash = 'deck';
   };
   const G = window.UI.CHIP_GROUPS;
@@ -254,7 +254,7 @@
     const d = Store.deck(openId);
     if (d) {
       const problems = Store.deckProblems(d);
-      $('deck-saved').textContent = `「${d.name}」を保存しました。` + (problems.length ? `（まだ遊べません: ${problems[0]}）` : 'このデッキで遊べます。');
+      $('deck-saved').textContent = _t('「{name}」を保存しました。', { name: d.name }) + (problems.length ? _t('（まだ遊べません: {why}）', { why: problems[0] }) : _t('このデッキで遊べます。'));
       $('deck-saved').hidden = false;
     }
     location.hash = 'deck';
@@ -268,7 +268,7 @@
       if (id !== openId) { $('pool-text').value = ''; chips.clear(); shown = PAGE; }
       stay.clear();
       openId = id && Store.deck(id) ? id : '';
-      sure = false; $('deck-delete').textContent = 'このデッキを削除';
+      sure = false; $('deck-delete').textContent = _t('このデッキを削除');
       $('deck-index').hidden = !!openId; $('deck-edit').hidden = !openId;
       if (openId) $('deck-saved').hidden = true;
       if (openId) renderEdit(); else renderList();
