@@ -7,7 +7,7 @@ heading: Privacy Policy
 description: How TCG-T (TCG Training) handles personal information.
 alt: /privacy/
 altlabel: 日本語
-updated: 2026-11-28
+updated: 2026-12-08
 ---
 This policy explains how the mobile app "TCG-T" (the "App") handles your information.
 
@@ -18,7 +18,7 @@ This policy explains how the mobile app "TCG-T" (the "App") handles your informa
 - **No account registration.** While you use the App without signing in, we do not collect your name, email address or phone number.
 - **Only if you sign in with Apple or Google do we receive that account's email address (or the relay address Apple issues if you choose "Hide My Email") and an identifier.** We use them only to keep your point balance and decoration entitlements across devices.
 - **Cards, decks, game settings and images you create stay on your device.**
-- We send to servers only: **images you submit to the AI autofill**, **the cards of a deck you use in an online match (only during the match)**, **point balance and related records**, **account information if you sign in**, and **optional usage analytics**.
+- We send to servers only: **images you submit to the AI autofill or the AI match import**, **the cards of a deck you use in an online match (only during the match)**, **point balance and related records**, **account information if you sign in**, and **optional usage analytics**.
 - The App shows ads (Google AdMob). You can refuse the use of advertising identifiers through the OS setting and the consent screen.
 
 ## 2. What we collect and why
@@ -45,6 +45,7 @@ These are kept in the App's own storage and file area on your device.
 | Point transaction history | Our server | Calculating balance, preventing duplicate or fraudulent grants | Amount, reason, timestamp |
 | AI usage records | Our server | Enforcing rate limits, tracking operating costs | Timestamp and processing volume (no image or result content) |
 | **Card images** | Anthropic, via our server | Autofilling card name, code and attributes (only when you start it) | Our server does not store them |
+| **Match result images** (screenshots of a match history, or an event result image) and the names of your deck tags for that game | Anthropic, via our server | Importing matches into your match records (reading dates, results, decks and so on; only when you start it) | Our server does not store them. If an opponent's name appears in the image, it is not read and is not included in the result or in your records |
 | Decoration entitlements and expiry | Our server | Recording what you exchanged points for | The images themselves are not sent |
 | Cards of a deck used in an **online match** (name, attributes, card images) | Our server (Supabase) | Showing your cards on your opponent's screen | Visible only to your opponent. Deleted automatically when the table is closed or after it expires (at most 3 hours) |
 | **If you choose "Share with everyone":** the game name, board settings, and the display language at the time of sharing | Our server (Supabase) | Letting other users find and import the board | Sharing is optional and requires signing in. **Visible to all other users.** Your name is not shown. Card images and individual card details are not included. Deleted when you stop sharing |
@@ -54,7 +55,7 @@ These are kept in the App's own storage and file area on your device.
 | Advertising identifier, device information, approximate location (from IP) | Google | Serving and measuring ads | See section 3 |
 | Usage analytics (screens viewed, feature counts) | PostHog | Understanding and fixing problems | Can be turned off in settings |
 
-**The AI feature sends an image only when you tap "Autofill with AI".** The App never sends images on its own.
+**The AI feature sends an image only when you tap "Autofill with AI" or "Import from image (AI)", and only the images you choose.** The App never sends images on its own.
 
 ## 3. Advertising
 
@@ -74,7 +75,7 @@ We use the services below and do not share your data beyond these purposes.
 | Provider | Use |
 |---|---|
 | Supabase | Accounts (anonymous / signed in), point ledger, online matches, server functions |
-| Anthropic | Extracting attributes from card images (AI) |
+| Anthropic | Extracting attributes from card images and reading match results from images (AI) |
 | Google (AdMob) | Ad serving and measurement, consent management |
 | PostHog | Usage analytics |
 | Apple / Google (app stores) | Payment processing |
@@ -91,6 +92,7 @@ These providers may operate servers outside your country.
 - The point ledger and decoration entitlements on our server are kept **until the account is deleted**, because they determine your balance and rights.
 - AI usage records are only needed for the rate-limit window.
 - **Card images sent to the AI autofill are used for processing only and are not stored on our server.**
+- **Images sent to the match import are likewise used for processing only and are not stored on our server.**
 - Cards uploaded for an online match are deleted automatically when the table is closed or after it expires (at most 3 hours).
 - Board settings you shared with everyone are kept until you stop sharing or delete the account.
 - Notification destinations are kept until you turn notifications off or delete the account (destinations that stop working are disabled).

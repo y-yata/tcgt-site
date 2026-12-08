@@ -7,7 +7,7 @@ heading: Política de privacidade
 description: Como o TCG-T (TCG Training) trata informações pessoais.
 alt: /privacy/en/
 altlabel: English (versão oficial)
-updated: 2026-11-28
+updated: 2026-12-08
 ---
 > Esta página é uma tradução de referência. Se houver diferença entre esta tradução e a versão em inglês, prevalece a [versão em inglês](/privacy/en/).
 
@@ -20,7 +20,7 @@ Esta política explica como o aplicativo móvel «TCG-T» (o «App») trata suas
 - **Não é preciso criar conta.** Enquanto você usa o App sem entrar em uma conta, não coletamos seu nome, endereço de e-mail nem número de telefone.
 - **Só se você entrar com Apple ou Google recebemos o endereço de e-mail dessa conta (ou o endereço de encaminhamento emitido pela Apple, se você escolher «Ocultar Meu E-mail») e um identificador.** Usamos esses dados apenas para manter seu saldo de pontos e seus direitos de decoração entre dispositivos.
 - **As cartas, os decks, as configurações de jogo e as imagens que você cria ficam no seu dispositivo.**
-- Enviamos aos servidores apenas: **as imagens que você envia para o preenchimento automático com IA**, **as cartas de um deck usado em uma partida online (só durante a partida)**, **o saldo de pontos e os registros relacionados**, **as informações da conta, se você entrar** e **análises de uso opcionais**.
+- Enviamos aos servidores apenas: **as imagens que você envia para o preenchimento automático com IA ou para a importação de partidas com IA**, **as cartas de um deck usado em uma partida online (só durante a partida)**, **o saldo de pontos e os registros relacionados**, **as informações da conta, se você entrar** e **análises de uso opcionais**.
 - O App mostra anúncios (Google AdMob). Você pode recusar o uso de identificadores de publicidade nos ajustes do sistema e na tela de consentimento.
 
 ## 2. O que coletamos e por quê
@@ -47,6 +47,7 @@ Esses dados ficam no armazenamento e na área de arquivos do próprio App no seu
 | Histórico de movimentação de pontos | Nosso servidor | Calcular o saldo, evitar concessões duplicadas ou fraudulentas | Quantidade, motivo, data e hora |
 | Registros de uso da IA | Nosso servidor | Aplicar limites de uso, acompanhar os custos de operação | Data e hora e volume processado (sem o conteúdo das imagens ou dos resultados) |
 | **Imagens das cartas** | Anthropic, por meio do nosso servidor | Preencher automaticamente o nome, o código e os atributos da carta (só quando você inicia) | Nosso servidor não as guarda |
+| **Imagens de resultados de partidas** (capturas de um histórico de partidas ou uma imagem de resultados de um torneio) e os nomes das suas tags de deck desse jogo | Anthropic, por meio do nosso servidor | Importar partidas para o seu registro de partidas (leitura de datas, resultados, decks etc.; só quando você inicia) | Nosso servidor não as guarda. Se o nome de um oponente aparecer na imagem, ele não é lido nem incluído no resultado ou nos seus registros |
 | Direitos de decoração e validade | Nosso servidor | Registrar pelo que você trocou seus pontos | As imagens em si não são enviadas |
 | Cartas de um deck usado em uma **partida online** (nome, atributos, imagens das cartas) | Nosso servidor (Supabase) | Mostrar suas cartas na tela do seu oponente | Visíveis só para o seu oponente. Apagadas automaticamente quando a mesa é fechada ou expira (no máximo 3 horas) |
 | **Se você escolher «Compartilhar com todos»:** o nome do jogo, a configuração do tabuleiro e o idioma de exibição no momento do compartilhamento | Nosso servidor (Supabase) | Permitir que outros usuários encontrem e importem o tabuleiro | Compartilhar é opcional e exige login. **Visível para todos os outros usuários.** Seu nome não é mostrado. Não inclui imagens das cartas nem os detalhes de cada carta. Apagado quando você para de compartilhar |
@@ -56,7 +57,7 @@ Esses dados ficam no armazenamento e na área de arquivos do próprio App no seu
 | Identificador de publicidade, informações do dispositivo, localização aproximada (a partir do IP) | Google | Exibir e medir anúncios | Veja a seção 3 |
 | Análises de uso (telas vistas, número de usos dos recursos) | PostHog | Entender e corrigir problemas | Podem ser desativadas nos ajustes |
 
-**O recurso de IA só envia uma imagem quando você toca em «Preencher com IA».** O App nunca envia imagens por conta própria.
+**O recurso de IA só envia imagens quando você toca em «Preencher com IA» ou «Importar de imagem (IA)», e apenas as que você escolhe.** O App nunca envia imagens por conta própria.
 
 ## 3. Publicidade
 
@@ -76,7 +77,7 @@ Usamos os serviços abaixo e não compartilhamos seus dados além dessas finalid
 | Prestador | Uso |
 |---|---|
 | Supabase | Contas (anônimas / com login), registro de pontos, partidas online, funções do servidor |
-| Anthropic | Extração de atributos a partir de imagens das cartas (IA) |
+| Anthropic | Extração de atributos a partir de imagens das cartas e leitura de resultados de partidas a partir de imagens (IA) |
 | Google (AdMob) | Exibição e medição de anúncios, gestão do consentimento |
 | PostHog | Análises de uso |
 | Apple / Google (lojas de apps) | Processamento de pagamentos |
@@ -93,6 +94,7 @@ Esses prestadores podem operar servidores fora do seu país.
 - O registro de pontos e os direitos de decoração no nosso servidor ficam guardados **até a conta ser excluída**, pois determinam seu saldo e seus direitos.
 - Os registros de uso da IA só são necessários durante o período do limite de uso.
 - **As imagens das cartas enviadas ao preenchimento automático com IA são usadas apenas para o processamento e não ficam guardadas no nosso servidor.**
+- **As imagens enviadas à importação de partidas também são usadas apenas para o processamento e não ficam guardadas no nosso servidor.**
 - As cartas enviadas para uma partida online são apagadas automaticamente quando a mesa é fechada ou expira (no máximo 3 horas).
 - As configurações de tabuleiro que você compartilhou com todos ficam guardadas até você parar de compartilhar ou excluir a conta.
 - Os destinos de notificação ficam guardados até você desativar as notificações ou excluir a conta (destinos que deixam de funcionar são desativados).

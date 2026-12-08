@@ -7,7 +7,7 @@ heading: Politique de confidentialité
 description: Comment TCG-T (TCG Training) traite les informations personnelles.
 alt: /privacy/en/
 altlabel: English (version de référence)
-updated: 2026-11-28
+updated: 2026-12-08
 ---
 > Cette page est une traduction fournie à titre indicatif. En cas de divergence entre cette traduction et la version anglaise, la [version anglaise](/privacy/en/) prévaut.
 
@@ -20,7 +20,7 @@ Cette politique explique comment l’application mobile « TCG-T » (l’« Appl
 - **Aucune création de compte n’est requise.** Tant que vous utilisez l’Application sans vous connecter, nous ne collectons ni votre nom, ni votre adresse e-mail, ni votre numéro de téléphone.
 - **Ce n’est que si vous vous connectez avec Apple ou Google que nous recevons l’adresse e-mail de ce compte (ou l’adresse relais émise par Apple si vous choisissez « Masquer mon adresse e-mail ») ainsi qu’un identifiant.** Nous les utilisons uniquement pour conserver votre solde de points et vos droits de décoration d’un appareil à l’autre.
 - **Les cartes, les decks, les configurations de jeu et les images que vous créez restent sur votre appareil.**
-- Nous n’envoyons aux serveurs que : **les images que vous soumettez au remplissage automatique par IA**, **les cartes d’un deck utilisé dans un match en ligne (uniquement pendant le match)**, **le solde de points et les enregistrements associés**, **les informations de compte si vous vous connectez** et **des statistiques d’utilisation facultatives**.
+- Nous n’envoyons aux serveurs que : **les images que vous soumettez au remplissage automatique par IA ou à l’importation de matchs par IA**, **les cartes d’un deck utilisé dans un match en ligne (uniquement pendant le match)**, **le solde de points et les enregistrements associés**, **les informations de compte si vous vous connectez** et **des statistiques d’utilisation facultatives**.
 - L’Application affiche des publicités (Google AdMob). Vous pouvez refuser l’utilisation des identifiants publicitaires via les réglages du système et l’écran de consentement.
 
 ## 2. Ce que nous collectons et pourquoi
@@ -47,6 +47,7 @@ Elles sont conservées dans l’espace de stockage et de fichiers propre à l’
 | Historique des mouvements de points | Notre serveur | Calculer le solde, empêcher les attributions en double ou frauduleuses | Montant, motif, horodatage |
 | Enregistrements d’utilisation de l’IA | Notre serveur | Appliquer les limites d’utilisation, suivre les coûts d’exploitation | Horodatage et volume traité (sans le contenu des images ni des résultats) |
 | **Images des cartes** | Anthropic, via notre serveur | Remplir automatiquement le nom, le code et les attributs de la carte (uniquement lorsque vous le lancez) | Notre serveur ne les conserve pas |
+| **Images de résultats de matchs** (captures d’un historique de matchs ou image des résultats d’un tournoi) et les noms de vos tags de deck pour ce jeu | Anthropic, via notre serveur | Importer des matchs dans votre historique de matchs (lecture des dates, des résultats, des decks, etc. ; uniquement lorsque vous le lancez) | Notre serveur ne les conserve pas. Si le nom d’un adversaire apparaît sur l’image, il n’est pas lu et n’est inclus ni dans le résultat ni dans votre historique |
 | Droits de décoration et leur échéance | Notre serveur | Enregistrer ce contre quoi vous avez échangé vos points | Les images elles-mêmes ne sont pas envoyées |
 | Cartes d’un deck utilisé dans un **match en ligne** (nom, attributs, images des cartes) | Notre serveur (Supabase) | Afficher vos cartes sur l’écran de votre adversaire | Visibles uniquement par votre adversaire. Supprimées automatiquement à la fermeture de la table ou à son expiration (3 heures au maximum) |
 | **Si vous choisissez « Partager avec tout le monde » :** le nom du jeu, la configuration du plateau et la langue d’affichage au moment du partage | Notre serveur (Supabase) | Permettre aux autres utilisateurs de trouver et d’importer le plateau | Le partage est facultatif et nécessite d’être connecté. **Visible par tous les autres utilisateurs.** Votre nom n’est pas affiché. Les images des cartes et le détail de chaque carte ne sont pas inclus. Supprimé lorsque vous arrêtez le partage |
@@ -56,7 +57,7 @@ Elles sont conservées dans l’espace de stockage et de fichiers propre à l’
 | Identifiant publicitaire, informations sur l’appareil, localisation approximative (à partir de l’IP) | Google | Diffuser et mesurer les publicités | Voir la section 3 |
 | Statistiques d’utilisation (écrans consultés, nombre d’utilisations des fonctions) | PostHog | Comprendre et corriger les problèmes | Désactivables dans les réglages |
 
-**La fonction d’IA n’envoie une image que lorsque vous touchez « Remplir avec l’IA ».** L’Application n’envoie jamais d’images d’elle-même.
+**La fonction d’IA n’envoie des images que lorsque vous touchez « Remplir avec l’IA » ou « Importer depuis une image (IA) », et uniquement celles que vous choisissez.** L’Application n’envoie jamais d’images d’elle-même.
 
 ## 3. Publicité
 
@@ -76,7 +77,7 @@ Nous utilisons les services ci-dessous et ne partageons pas vos données au-del�
 | Prestataire | Utilisation |
 |---|---|
 | Supabase | Comptes (anonymes / connectés), registre des points, matchs en ligne, fonctions serveur |
-| Anthropic | Extraction des attributs à partir des images de cartes (IA) |
+| Anthropic | Extraction des attributs à partir des images de cartes et lecture des résultats de matchs à partir d’images (IA) |
 | Google (AdMob) | Diffusion et mesure des publicités, gestion du consentement |
 | PostHog | Statistiques d’utilisation |
 | Apple / Google (boutiques d’applications) | Traitement des paiements |
@@ -93,6 +94,7 @@ Ces prestataires peuvent exploiter des serveurs situés hors de votre pays.
 - Le registre des points et les droits de décoration sur notre serveur sont conservés **jusqu’à la suppression du compte**, car ils déterminent votre solde et vos droits.
 - Les enregistrements d’utilisation de l’IA ne sont nécessaires que pendant la période de limitation d’utilisation.
 - **Les images de cartes envoyées au remplissage automatique par IA ne servent qu’au traitement et ne sont pas conservées sur notre serveur.**
+- **Les images envoyées à l’importation de matchs ne servent elles aussi qu’au traitement et ne sont pas conservées sur notre serveur.**
 - Les cartes téléversées pour un match en ligne sont supprimées automatiquement à la fermeture de la table ou à son expiration (3 heures au maximum).
 - Les configurations de plateau partagées avec tout le monde sont conservées jusqu’à ce que vous arrêtiez le partage ou supprimiez le compte.
 - Les destinations de notification sont conservées jusqu’à ce que vous désactiviez les notifications ou supprimiez le compte (les destinations qui ne fonctionnent plus sont désactivées).
